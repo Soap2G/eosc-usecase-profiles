@@ -1,0 +1,84 @@
+- id: R01
+  requirement: Accept federated identities and tokens at compute and storage endpoints, with group or
+    role claims
+  layer: Identity and access
+  candidate_standards: OIDC, JWT access tokens, EOSC AAI
+  related_body: AAI WG
+- id: R02
+  requirement: Offer a workload submission entry point that an external orchestrator (e.g. REANA) can
+    use
+  layer: Compute
+  candidate_standards: Kubernetes API, HTCondor CE, Slurm REST, peer REANA, GA4GH TES or WES
+  notes: Key open choice
+- id: R03
+  requirement: Run OCI containers pulled from public registries, rootless
+  layer: Software environment
+  candidate_standards: OCI, Apptainer, Podman
+  notes: UC7 also uses containers but only at CERN
+- id: R04
+  requirement: Provide CVMFS on worker nodes for experiment software
+  layer: Software environment
+  candidate_standards: CVMFS
+  notes: To verify; full images are the alternative
+- id: R05
+  requirement: Expose data through standard protocols with token authentication
+  layer: Data access
+  candidate_standards: HTTPS/WebDAV, XRootD, S3
+- id: R06
+  requirement: Support third-party copy between storage endpoints
+  layer: Data transfer
+  candidate_standards: HTTP-TPC, FTS
+- id: R07
+  requirement: Allow storage to be registered as a Rucio storage element
+  layer: Data management
+  candidate_standards: Rucio RSE
+- id: R08
+  requirement: Grant, limit and account for federated users' consumption
+  layer: Resource governance
+  candidate_standards: Accounting format TBD
+- id: R09
+  requirement: Return execution status, logs, provenance and outputs to the originating orchestrator
+  layer: Provenance
+  candidate_standards: REST status, RO-Crate (candidate)
+- id: R10
+  requirement: Describe compute and storage endpoints and capabilities in a machine-readable way
+  layer: Discovery
+  candidate_standards: Federation resource catalogue
+- id: R11
+  requirement: Vet workflows and enforce acceptable use for cross-Node execution
+  layer: Security and policy
+  candidate_standards: TBD
+  related_body: Security WG
+- id: R12
+  requirement: Run controlled environments over restricted data with output vetting
+  layer: Security and policy
+  candidate_standards: TBD
+  related_body: EOSC Mesh
+- id: R13
+  requirement: Assign persistent identifiers to packages, outputs and use cases
+  layer: Provenance
+  candidate_standards: DOI
+  related_body: EOSC Gravity
+  notes: DOIs for use cases proposed in the WG meeting of 7 December 2026
+- id: R14
+  requirement: Provide GPU and accelerator access
+  layer: Compute
+  candidate_standards: TBD
+  notes: Later phase
+- id: R15
+  requirement: Report performance in a comparable way across Nodes
+  layer: Operations
+  candidate_standards: TBD
+- id: R16
+  requirement: Agree a common format for portable analysis packages
+  layer: Provenance
+  candidate_standards: RO-Crate, Workflow Run RO-Crate (candidates)
+- id: R17
+  requirement: Offer a route to HPC capacity for CPU-heavy production
+  layer: Compute
+  candidate_standards: EuroHPC or national HPC access
+  notes: Inferred from workload type
+- id: R18
+  requirement: Exchange metadata between data management systems and Node catalogues
+  layer: Discovery
+  candidate_standards: TBD

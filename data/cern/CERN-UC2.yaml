@@ -1,0 +1,84 @@
+id: CERN-UC2
+node: CERN
+title: Federated Open Data Analysis
+type: Technical
+coordinator: Tibor Simko
+lead_node: CERN
+nodes_uc_text: CERN
+catalogue:
+  status: In-progress
+  url: https://eosc.eu/use-cases/federating-cerns-reana-pipelines
+  nodes: CERN, EOSC EU Node, Finland, SURF, Poland, Italy (page 'Federating CERN's REANA pipelines', to
+    confirm it is the same UC)
+themes:
+  primary: Workflow management
+  secondary: Data management / movement
+target_users: Data-intensive researchers, workflow and tool developers, infrastructure operators
+data:
+  openness: Open
+  openness_note: Open (demonstrator); restricted data in scope later
+  sources: Distributed across Nodes; CERN Open Data for HEP inputs
+  volume: TBD
+  access:
+  - stage-in
+  access_note: 'Compute-to-data: steps sent where data sits; authorised stage-in/out'
+compute:
+  profile: Batch CPU; GPU in a later phase
+  orchestration: REANA; Snakemake and CWL with Node-placement hints
+  software_env:
+  - containers
+  software_env_note: OCI containers
+  mode: Batch
+patterns:
+  now:
+  - P2
+  - P3
+crosses_boundary: Identity token, job or step specification, container image references, staged data,
+  status, provenance and outputs back
+requirements:
+  now:
+  - R01
+  - R02
+  - R03
+  - R05
+  - R06
+  - R08
+  - R09
+  - R10
+  - R11
+  - R14
+technologies:
+- id: T01
+  confidence: D
+- id: T02
+  confidence: V
+- id: T03
+  confidence: D
+- id: T04
+  confidence: D
+- id: T05
+  confidence: D
+- id: T07
+  confidence: D
+- id: T08
+  confidence: V
+- id: T09
+  confidence: V
+- id: T12
+  confidence: V
+- id: T13
+  confidence: V
+- id: T14
+  confidence: V
+- id: T18
+  confidence: D
+- id: T19
+  confidence: D
+- id: T21
+  confidence: D
+implementation_status: Prior CMS Higgs to four leptons demonstrator across EU, Finnish, Polish and Dutch
+  Nodes (UC text)
+gaps:
+- Which remote interface REANA dispatches to
+- Node list differs between UC text and catalogue
+confidence: Mixed

@@ -1,0 +1,78 @@
+id: CERN-UC4
+node: CERN
+title: LHC Open Event Generation data analysis
+type: Technical
+coordinator: Giovanni Guerrieri
+lead_node: CERN
+nodes_uc_text: CERN plus any Node with federated compute and storage
+catalogue:
+  status: To check
+  url: https://eosc.eu/use-cases/lhc-open-event-generation-data-analysis
+themes:
+  primary: Workflow management
+  secondary: HPC
+target_users: Phenomenologists, BSM reinterpretation researchers, external universities, students
+data:
+  openness: Open
+  openness_note: Open (public inputs; generated outputs)
+  sources: Generated on demand; outputs to repositories where permitted
+  volume: TBD
+  volume_note: TBD (per model point)
+  access: []
+  access_note: Output-heavy; small inputs (model cards, parameters)
+compute:
+  profile: CPU-intensive, highly parallel batch (event generation); light analysis
+  orchestration: REANA where appropriate; CERN VRE
+  software_env:
+  - containers
+  - cvmfs
+  software_env_note: OCI containers with generators; CVMFS to verify
+  mode: Both
+patterns:
+  now:
+  - P5
+  - P1
+crosses_boundary: Identity, job specifications, container images, outputs and metadata back or to a repository
+requirements:
+  now:
+  - R01
+  - R02
+  - R03
+  - R04
+  - R05
+  - R08
+  - R09
+  - R10
+  - R13
+  - R15
+  - R17
+technologies:
+- id: T01
+  confidence: D
+- id: T02
+  confidence: V
+- id: T03
+  confidence: D
+- id: T07
+  confidence: D
+- id: T08
+  confidence: V
+- id: T09
+  confidence: V
+- id: T10
+  confidence: D
+- id: T11
+  confidence: V
+- id: T19
+  confidence: D
+- id: T20
+  confidence: D
+- id: T21
+  confidence: D
+- id: T23
+  confidence: D
+implementation_status: Analysis part in production at eosc.cern/analysis; event generation on federated
+  resources not implemented (UC text)
+gaps:
+- Output volumes
+confidence: Mixed

@@ -1,0 +1,40 @@
+- id: P1
+  name: Federated access to a single-Node service
+  description: Users from anywhere use a service hosted on one Node
+  crosses_boundary: Identity only
+  partner_capabilities: None beyond accepting federated identity
+  notes: Baseline; not yet resource federation
+- id: P2
+  name: Compute-to-data (remote dispatch)
+  description: Workflow steps are sent to the Node that holds the data
+  crosses_boundary: Identity, job specification, image references, status and outputs
+  partner_capabilities: Workload entry point, container runtime, token trust, status reporting
+  notes: Core WG topic
+- id: P3
+  name: Policy-based data movement
+  description: Data is placed or replicated across Node storage under rules
+  crosses_boundary: Data, transfer requests, catalogue entries
+  partner_capabilities: Token-authenticated storage endpoint, third-party copy, RSE registration
+- id: P4
+  name: Portable package re-execution
+  description: A self-contained analysis package is re-run independently on another Node
+  crosses_boundary: Package (code, workflow, image references, input identifiers); comparison report
+  partner_capabilities: Execution endpoint, identifier resolution, provenance export
+  notes: Needs a common package format
+- id: P5
+  name: Capacity offload
+  description: CPU-heavy production runs on another Node's or HPC capacity
+  crosses_boundary: Identity, jobs, images, outputs
+  partner_capabilities: Batch or HPC entry point, quotas and accounting, output storage
+  notes: Natural link to EuroHPC discussion of 26 Oct
+- id: P6
+  name: Controlled compute over closed data
+  description: Requests run against protected data; only vetted outputs leave
+  crosses_boundary: Request, parameters, approved outputs
+  partner_capabilities: Trusted execution environment, request and output vetting
+  notes: Shared with EOSC Mesh (BBMRI, METROFOOD-RI)
+- id: P7
+  name: Federated discovery and metadata
+  description: Datasets or services are registered in another Node's catalogue
+  crosses_boundary: Metadata
+  partner_capabilities: Catalogue interface, metadata mapping

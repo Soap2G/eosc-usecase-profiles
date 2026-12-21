@@ -1,0 +1,62 @@
+id: CERN-UC7
+node: CERN
+title: ATLAS RECAST
+type: Scientific
+coordinator: Tibor Simko
+lead_node: CERN
+nodes_uc_text: CERN
+catalogue:
+  status: To check
+  url: https://eosc.eu/use-cases/atlas-recast
+themes:
+  primary: Controlled and sensitive data
+  secondary: Workflow management
+target_users: Phenomenologists and theorists; service operators
+data:
+  openness: Restricted
+  openness_note: Restricted (ATLAS protected inputs and code)
+  sources: Stays inside a controlled environment at CERN
+  volume: TBD
+  access:
+  - none
+  access_note: No external data access; only approved summary outputs leave
+compute:
+  profile: Parameterised batch reinterpretation
+  orchestration: REANA; workflow language to verify (Yadage)
+  software_env:
+  - containers
+  software_env_note: Preserved analysis images (restricted)
+  mode: Batch
+patterns:
+  now:
+  - P6
+  - P1
+crosses_boundary: Request and parameters in; approved summary outputs, provenance and status out. Data,
+  code and credentials never cross
+requirements:
+  now:
+  - R01
+  - R09
+  - R10
+  - R11
+  - R12
+technologies:
+- id: T01
+  confidence: D
+- id: T03
+  confidence: D
+- id: T06
+  confidence: V
+- id: T07
+  confidence: V
+- id: T08
+  confidence: V
+- id: T19
+  confidence: D
+- id: T21
+  confidence: D
+implementation_status: To confirm with Node team
+gaps:
+- Who vets requests and outputs
+- reuse of the pattern with BBMRI and METROFOOD-RI (EOSC Mesh)
+confidence: Mixed

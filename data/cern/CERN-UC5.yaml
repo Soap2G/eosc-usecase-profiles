@@ -1,0 +1,80 @@
+id: CERN-UC5
+node: CERN
+title: CMS open data processing and simulations
+type: Technical
+coordinator: Tibor Simko
+lead_node: CERN
+nodes_uc_text: CERN
+catalogue:
+  status: To check
+  url: https://eosc.eu/use-cases/cms-open-data-processing-and-simulations
+themes:
+  primary: Workflow management
+  secondary: HPC
+target_users: CMS open data researchers, particle physicists, reproducibility teams, operators
+data:
+  openness: Open
+  openness_note: Open (CMS-approved public datasets)
+  sources: CERN Open Data (storage system to verify)
+  volume: TB
+  volume_note: TBD (MiniAOD inputs; likely TB scale, to verify)
+  access:
+  - stream
+  - stage-in
+  access_note: Large input reads (stream or stage-in) and output writes
+compute:
+  profile: CPU and I/O intensive batch (MiniAOD to NanoAOD, simulation)
+  orchestration: REANA; remote execution where supported
+  software_env:
+  - containers
+  - cvmfs
+  software_env_note: CMS software in containers; CVMFS to verify
+  mode: Batch
+patterns:
+  now:
+  - P5
+  - P2
+  - P3
+crosses_boundary: Identity, jobs, input data (streamed or replicated), outputs
+requirements:
+  now:
+  - R01
+  - R02
+  - R03
+  - R04
+  - R05
+  - R06
+  - R08
+  - R09
+  - R10
+  - R15
+  - R17
+technologies:
+- id: T01
+  confidence: V
+- id: T03
+  confidence: D
+- id: T07
+  confidence: D
+- id: T08
+  confidence: V
+- id: T09
+  confidence: V
+- id: T11
+  confidence: V
+- id: T12
+  confidence: V
+- id: T13
+  confidence: V
+- id: T18
+  confidence: D
+- id: T19
+  confidence: D
+- id: T21
+  confidence: D
+implementation_status: To confirm with Node team
+gaps:
+- Dataset sizes
+- where outputs are stored
+- CVMFS on remote workers
+confidence: Mixed

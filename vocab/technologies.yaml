@@ -1,0 +1,122 @@
+- id: T01
+  name: Federated AAI (EOSC AAI)
+  layer: Identity and access
+  interface: OIDC
+  partner_needs: Accept EOSC AAI identities and group claims
+  notes: Liaise with the AAI WG; do not duplicate its scope
+- id: T02
+  name: INDIGO IAM (Node IAM proxy)
+  layer: Identity and access
+  interface: OIDC, JWT access tokens (WLCG token profile to verify)
+  partner_needs: Trust the issuer; map token claims to local accounts or quotas
+- id: T03
+  name: REANA
+  layer: Workflow orchestration
+  interface: REST API; pluggable compute backends
+  partner_needs: An execution endpoint REANA can submit to, or a peer REANA
+  notes: Central to UC1-UC7
+- id: T04
+  name: Snakemake
+  layer: Workflow language
+  interface: Workflow files
+  partner_needs: Nothing directly; hints must name partner resources
+- id: T05
+  name: CWL
+  layer: Workflow language
+  interface: Workflow files (open standard)
+  partner_needs: Nothing directly
+  notes: Named on the public UC2 page
+- id: T06
+  name: Yadage
+  layer: Workflow language
+  interface: Workflow files
+  partner_needs: Nothing (stays at CERN)
+- id: T07
+  name: OCI containers and registries
+  layer: Software environment
+  interface: OCI image format; registry API
+  partner_needs: Pull public images; run rootless (Apptainer or Podman)
+- id: T08
+  name: Kubernetes
+  layer: Container orchestration
+  interface: Kubernetes API
+  partner_needs: 'Optional: a namespace an external orchestrator can use'
+- id: T09
+  name: HTCondor and Slurm backends
+  layer: Batch compute
+  interface: HTCondor CE or Slurm (submission route to verify)
+  partner_needs: A batch entry point accepting federated tokens
+  notes: 'Candidate standards to discuss: GA4GH TES or WES'
+- id: T10
+  name: JupyterHub-based VRE
+  layer: Interactive analysis
+  interface: Web UI
+  partner_needs: Nothing directly
+- id: T11
+  name: CVMFS
+  layer: Software distribution
+  interface: CVMFS client and repositories
+  partner_needs: CVMFS client on worker nodes (or full images instead)
+- id: T12
+  name: EOS
+  layer: Storage
+  interface: XRootD, HTTPS/WebDAV
+  partner_needs: Nothing; partner reads via protocol
+- id: T13
+  name: XRootD
+  layer: Data access protocol
+  interface: root:// with token auth
+  partner_needs: XRootD client on workers
+- id: T14
+  name: HTTPS/WebDAV with HTTP-TPC
+  layer: Data access and transfer
+  interface: HTTPS, WebDAV, HTTP-TPC
+  partner_needs: An HTTPS/WebDAV endpoint with token auth and TPC
+- id: T15
+  name: Rucio
+  layer: Data management
+  interface: Rucio API; RSE model
+  partner_needs: Storage registrable as a Rucio storage element
+- id: T16
+  name: FTS
+  layer: Data transfer
+  interface: FTS REST
+  partner_needs: Storage that FTS can reach (HTTP-TPC, XRootD or S3)
+- id: T17
+  name: S3 object storage (ORFEO)
+  layer: Storage
+  interface: S3 API
+  partner_needs: S3 endpoint with credentials Rucio can use
+  notes: Partner technology, not CERN Node
+- id: T18
+  name: CERN Open Data portal
+  layer: Data repository and discovery
+  interface: Web, API, record identifiers
+  partner_needs: Nothing; inputs referenced by identifier
+- id: T19
+  name: Node service catalogue
+  layer: Discovery
+  interface: Federation catalogue registration
+  partner_needs: Machine-readable description of compute and storage capabilities
+- id: T20
+  name: Quota and allocation control
+  layer: Resource governance
+  interface: TBD
+  partner_needs: A shared way to grant, count and report usage
+  notes: Accounting format to discuss
+- id: T21
+  name: Provenance tracking (REANA)
+  layer: Provenance and metadata
+  interface: TBD
+  partner_needs: Return execution metadata in an agreed format
+  notes: RO-Crate as a candidate
+- id: T22
+  name: Galaxy
+  layer: Workflow platform
+  interface: Galaxy API
+  notes: Partner technology, not CERN Node
+- id: T23
+  name: Output repositories (e.g. Zenodo, CERN Open Data)
+  layer: Publication
+  interface: DOI, record API
+  partner_needs: Nothing

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Node baseline",
+  "description": "Technologies a Node runs, independent of any use case. One file per Node at data/<node>/node.yaml. Use case files do not repeat these.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["node", "technologies"],
+  "properties": {
+    "node": {"type": "string", "minLength": 1},
+    "technologies": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["tech", "confidence"],
+        "properties": {
+          "tech": {"type": "string", "pattern": "^T\\d+$"},
+          "role": {"type": "string", "minLength": 1, "description": "What the technology does at this Node."},
+          "federation_facing": {"enum": ["yes", "users", "indirect", "possibly", "no"], "description": "Does a partner Node or a federated user meet it? users = only end users, through a web UI."},
+          "confidence": {"enum": ["D", "V"]}
+        }
+      }
+    }
+  }
+}

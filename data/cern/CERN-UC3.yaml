@@ -1,0 +1,73 @@
+id: CERN-UC3
+node: CERN
+title: Reproducibility checker
+type: Technical
+coordinator: Tibor Simko
+lead_node: CERN
+nodes_uc_text: CERN
+catalogue:
+  status: To check
+  note: Not found on the catalogue page read (check with EOSC Gravity)
+themes:
+  primary: Workflow management
+  secondary: Reproducibility and provenance
+target_users: Researchers publishing analyses, reviewers, reproducibility teams, Node operators
+data:
+  openness: Open
+  openness_note: Open (pilot)
+  sources: Inputs referenced by identifier, not embedded in the package
+  volume: TBD
+  volume_note: Package small; inputs TBD
+  access:
+  - stage-in
+  access_note: Receiving Node resolves input identifiers and stages them in
+compute:
+  profile: Batch; depends on the analysis
+  orchestration: REANA; workflow definition shipped in the package
+  software_env:
+  - containers
+  software_env_note: Container images or reproducible environment references
+  mode: Batch
+patterns:
+  now:
+  - P4
+crosses_boundary: Analysis package (code, workflow, image references, input identifiers, parameters, expected
+  outputs); comparison report back
+requirements:
+  now:
+  - R01
+  - R02
+  - R03
+  - R05
+  - R09
+  - R10
+  - R13
+  - R15
+  - R16
+technologies:
+- id: T01
+  confidence: D
+- id: T02
+  confidence: V
+- id: T03
+  confidence: D
+- id: T07
+  confidence: D
+- id: T08
+  confidence: V
+- id: T12
+  confidence: V
+- id: T13
+  confidence: V
+- id: T19
+  confidence: V
+- id: T21
+  confidence: D
+- id: T23
+  confidence: V
+implementation_status: Concept; partner Node, authentication, transfer method and tolerances still open
+  (UC text)
+gaps:
+- Needs a named second Node
+- package format not chosen
+confidence: Doc

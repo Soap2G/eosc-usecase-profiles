@@ -1,0 +1,90 @@
+node: CERN
+technologies:
+- tech: T01
+  role: Login for federated users; group-based access to services
+  federation_facing: 'yes'
+  confidence: D
+- tech: T02
+  role: Infrastructure proxy; issues tokens; enforces 2FA; per-group moderation
+  federation_facing: 'yes'
+  confidence: D
+- tech: T03
+  role: Runs containerised declarative workflows; tracks provenance
+  federation_facing: 'yes'
+  confidence: D
+- tech: T04
+  role: Declarative workflows with Node-placement hints
+  federation_facing: indirect
+  confidence: D
+- tech: T05
+  role: Declarative workflows
+  federation_facing: indirect
+  confidence: D
+- tech: T06
+  role: ATLAS RECAST workflows
+  federation_facing: 'no'
+  confidence: V
+- tech: T07
+  role: Packaging of analysis and production environments
+  federation_facing: 'yes'
+  confidence: D
+- tech: T08
+  role: Hosts REANA and the VRE
+  federation_facing: possibly
+  confidence: V
+- tech: T09
+  role: REANA remote compute backends
+  federation_facing: 'yes'
+  confidence: V
+- tech: T10
+  role: Notebooks for vetted and own analyses
+  federation_facing: users
+  confidence: D
+- tech: T11
+  role: Experiment software stacks
+  federation_facing: possibly
+  confidence: V
+- tech: T12
+  role: Hosts open data and user outputs
+  federation_facing: 'yes'
+  confidence: V
+- tech: T13
+  role: Streaming access to HEP data
+  federation_facing: 'yes'
+  confidence: V
+- tech: T14
+  role: Generic data access and third-party copy
+  federation_facing: 'yes'
+  confidence: V
+- tech: T15
+  role: Policy-based placement and replication across sites (FORGE)
+  federation_facing: 'yes'
+  confidence: D
+- tech: T16
+  role: Executes Rucio transfers
+  federation_facing: indirect
+  confidence: V
+- tech: T17
+  role: Partner-side storage in FORGE
+  federation_facing: 'yes'
+  confidence: D
+- tech: T18
+  role: Publishes open datasets, recipes and provenance
+  federation_facing: users
+  confidence: D
+- tech: T19
+  role: Exposes services and examples to the Federation
+  federation_facing: 'yes'
+  confidence: D
+- tech: T20
+  role: Limits federated users' consumption
+  federation_facing: 'yes'
+  confidence: D
+- tech: T21
+  role: Records inputs, steps, environments and outputs
+  federation_facing: 'yes'
+  confidence: D
+- tech: T23
+  role: Publishing outputs and metadata where permitted
+  federation_facing: 'yes'
+  confidence: D

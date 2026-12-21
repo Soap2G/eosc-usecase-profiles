@@ -1,0 +1,73 @@
+id: CERN-UC8
+node: CERN
+title: Distributed data management between HEP and genomics (FORGE)
+type: Scientific
+coordinator: FORGE Project, Area Science Park
+lead_node: Italy
+nodes_uc_text: CERN, Italy
+catalogue:
+  status: Completed
+  url: https://eosc.eu/use-cases/distributed-data-management-between-hep-and-genomics
+  nodes: CERN, Italy
+  note: Objectives not independently verified, per the catalogue
+themes:
+  primary: Data management / movement
+  secondary: Workflow management
+target_users: Genomics researchers, bioinformaticians, data stewards, storage operators, Node integrators
+data:
+  openness: Open
+  openness_note: Open, non-sensitive (first phase); controlled access later
+  sources: ORFEO S3 storage (Italy); metadata in Italian Node catalogue
+  volume: TBD
+  access:
+  - replicate
+  access_note: Rule-based placement and access via Rucio; find, access, process
+compute:
+  profile: Analysis in REANA, Galaxy or Jupyter (potential)
+  orchestration: Rucio (CERN instance); REANA, Galaxy, Jupyter
+  software_env: []
+  software_env_note: TBD
+  mode: Both
+patterns:
+  now:
+  - P3
+  - P7
+  later:
+  - P2
+crosses_boundary: Rucio control plane at CERN managing partner storage; metadata to the Italian catalogue;
+  identity
+requirements:
+  now:
+  - R01
+  - R05
+  - R06
+  - R07
+  - R10
+  - R18
+technologies:
+- id: T01
+  confidence: V
+- id: T02
+  confidence: V
+- id: T03
+  confidence: D
+- id: T10
+  confidence: D
+- id: T14
+  confidence: V
+- id: T15
+  confidence: D
+- id: T16
+  confidence: V
+- id: T17
+  confidence: D
+- id: T19
+  confidence: D
+- id: T22
+  confidence: D
+implementation_status: Listed as completed in the public catalogue
+gaps:
+- How Rucio authenticates to S3 (keys or tokens)
+- whether FTS is used
+- discipline tag lists Biological sciences only
+confidence: Mixed

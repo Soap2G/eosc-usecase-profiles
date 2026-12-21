@@ -1,0 +1,71 @@
+id: CERN-UC6
+node: CERN
+title: LHCb open data simulation production
+type: Scientific
+coordinator: Tibor Simko
+lead_node: CERN
+nodes_uc_text: CERN
+catalogue:
+  status: To check
+  url: https://eosc.eu/use-cases/lhcb-open-data-simulation-production
+themes:
+  primary: Workflow management
+  secondary: HPC
+target_users: LHCb Open Data users, theorists, phenomenologists, workflow developers
+data:
+  openness: Open
+  openness_note: Open (released simulation recipes)
+  sources: Recipes from CERN Open Data; outputs generated
+  volume: TBD
+  access: []
+  access_note: Small inputs; output-heavy
+compute:
+  profile: CPU-intensive Monte Carlo batch with controlled allocations
+  orchestration: REANA
+  software_env:
+  - containers
+  - cvmfs
+  software_env_note: LHCb software packaged in containers; CVMFS to verify
+  mode: Batch
+patterns:
+  now:
+  - P5
+crosses_boundary: Identity, jobs, container images, outputs back
+requirements:
+  now:
+  - R01
+  - R02
+  - R03
+  - R04
+  - R05
+  - R08
+  - R09
+  - R10
+  - R15
+  - R17
+technologies:
+- id: T01
+  confidence: D
+- id: T03
+  confidence: D
+- id: T07
+  confidence: D
+- id: T08
+  confidence: V
+- id: T09
+  confidence: V
+- id: T11
+  confidence: V
+- id: T18
+  confidence: D
+- id: T19
+  confidence: D
+- id: T20
+  confidence: D
+- id: T21
+  confidence: D
+implementation_status: To confirm with Node team
+gaps:
+- Authorised simulation chain needs LHCb agreement
+- reference checks for validation
+confidence: Mixed

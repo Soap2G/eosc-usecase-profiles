@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Use case profile",
+  "description": "One use case hosted or contributed by a Node. One YAML file per use case at data/<node>/<id>.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "node", "title", "type", "themes", "technologies", "patterns", "requirements", "confidence"],
+  "$defs": {
+    "ids_p": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^P\\d+$"}},
+    "ids_r": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^R\\d+$"}},
+    "text": {"type": "string", "minLength": 1}
+  },
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9]+-UC[0-9]+$", "description": "Node-local identifier, <Node>-UC<n>. Must equal the file name."},
+    "gravity_id": {"$ref": "#/$defs/text", "description": "Identifier of the use case in the EOSC Gravity collection, when known."},
+    "node": {"$ref": "#/$defs/text", "description": "Node that hosts or contributes the use case (short name). Must equal the folder name in lower case."},
+    "title": {"$ref": "#/$defs/text", "description": "Title as in the Gravity template or the public catalogue."},
+    "type": {"enum": ["Scientific", "Technical", "Training", "Training/Technical"], "description": "Gravity classification."},
+    "coordinator": {"$ref": "#/$defs/text", "description": "Person or project that leads the use case."},
+    "lead_node": {"$ref": "#/$defs/text", "description": "Node that owns the use case."},
+    "nodes_uc_text": {"$ref": "#/$defs/text", "description": "Nodes named in the Node's own description."},
+    "catalogue": {
+      "type": "object", "additionalProperties": false,
+      "description": "What the public EOSC catalogue (eosc.eu) shows.",
+      "properties": {
+        "status": {"enum": ["Planned", "In-progress", "Completed", "To check"], "description": "Status on eosc.eu. Use To check when not yet looked up."},
+        "url": {"type": "string", "format": "uri", "description": "Page on eosc.eu."},
+        "nodes": {"$ref": "#/$defs/text", "description": "Nodes shown on eosc.eu."},
+        "note": {"$ref": "#/$defs/text", "description": "A qualifier, for example a mismatch with the use case text."}
+      }
+    },
+    "themes": {
+      "type": "object", "additionalProperties": false, "required": ["primary"],
+      "description": "WG thematic batch. Values come from vocab/themes.yaml.",
+      "properties": {"primary": {"$ref": "#/$defs/text"}, "secondary": {"$ref": "#/$defs/text"}}
+    },
+    "target_users": {"$ref": "#/$defs/text", "description": "Who uses it."},
+    "data": {
+      "type": "object", "additionalProperties": false,
+      "description": "Each controlled field has a *_note field for the qualifier that the controlled value cannot hold.",
+      "properties": {
+        "openness": {"enum": ["Open", "Registered", "Restricted", "Sensitive"], "description": "Access conditions of the data."},
+        "openness_note": {"$ref": "#/$defs/text"},
+        "sources": {"$ref": "#/$defs/text", "description": "Where the data lives (Node, storage system)."},
+        "volume": {"enum": ["GB", "TB", "PB", "TBD"], "description": "Order of magnitude of the total, or TBD."},
+        "volume_note": {"$ref": "#/$defs/text"},
+        "access": {"type": "array", "uniqueItems": true, "items": {"enum": ["stream", "stage-in", "replicate", "none"]}, "description": "How data reaches compute. Empty list means not stated."},
+        "access_note": {"$ref": "#/$defs/text"}
+      }
+    },
+    "compute": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "profile": {"$ref": "#/$defs/text", "description": "CPU, I/O, memory, GPU, scale."},
+        "orchestration": {"$ref": "#/$defs/text", "description": "What drives execution, and the workflow language."},
+        "software_env": {"type": "array", "uniqueItems": true, "items": {"enum": ["containers", "cvmfs", "modules", "other"]}, "description": "How software is delivered. Empty list means not stated."},
+        "software_env_note": {"$ref": "#/$defs/text"},
+        "mode": {"enum": ["Interactive", "Batch", "Both"], "description": "Usage mode."}
+      }
+    },
+    "patterns": {
+      "type": "object", "additionalProperties": false, "required": ["now"],
+      "description": "Cross-Node patterns from vocab/patterns.yaml. 'now' is what the use case does or plans to do as described. 'later' is a stated future or potential step. Only 'now' is counted in the derived tables.",
+      "properties": {"now": {"$ref": "#/$defs/ids_p"}, "later": {"$ref": "#/$defs/ids_p"}}
+    },
+    "crosses_boundary": {"$ref": "#/$defs/text", "description": "What crosses the Node boundary: identity, jobs, data, metadata, results."},
+    "requirements": {
+      "type": "object", "additionalProperties": false, "required": ["now"],
+      "description": "Requirements from vocab/requirements.yaml. Same now/later rule as patterns.",
+      "properties": {"now": {"$ref": "#/$defs/ids_r"}, "later": {"$ref": "#/$defs/ids_r"}}
+    },
+    "technologies": {
+      "type": "array",
+      "description": "Technologies from vocab/technologies.yaml. D = stated in the use case text or the public catalogue. V = expected, to verify with the coordinator.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "confidence"],
+        "properties": {"id": {"type": "string", "pattern": "^T\\d+$"}, "confidence": {"enum": ["D", "V"]}}
+      }
+    },
+    "implementation_status": {"$ref": "#/$defs/text", "description": "What runs today."},
+    "gaps": {"type": "array", "items": {"$ref": "#/$defs/text"}, "description": "What is missing or unclear. Each item becomes a question in the 'questions' output."},
+    "confidence": {"enum": ["Doc", "Mixed", "To verify"], "description": "How much of the row is documented. Doc = all stated. To verify = all expected."},
+    "evidence": {
+      "type": "object",
+      "description": "Optional. Written by the extraction skill: field name -> quote from the source and where it came from.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["quote", "source"],
+        "properties": {"quote": {"$ref": "#/$defs/text"}, "source": {"$ref": "#/$defs/text"}}
+      }
+    }
+  }
+}
