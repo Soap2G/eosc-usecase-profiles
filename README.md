@@ -25,7 +25,10 @@ pip install -e ".[test]"
 ucprofile validate            # schema, vocabularies, cross-references
 ucprofile derive --out derived/   # CSV tables, to paste into a sheet if you wish
 pytest -q
+ucprofile export-template --out template.xlsx   # needs: pip install ".[xlsx]"
 ```
+
+`export-template` writes the Node-facing workbook: README, `UC_Profiles` (the only tab a Node fills, with dropdowns), `Vocab` and `Summary` (formulas only). It opens in Excel, Numbers and Google Sheets.
 
 `derive` writes `tech_matrix.csv`, `patterns.csv`, `requirements.csv`, `themes.csv` and `questions.csv`. The questions are the list to send to coordinators. A gap or a `V` item gives one question, and it disappears when the data are filled in.
 

@@ -31,6 +31,8 @@ def main(argv=None):
     sub.add_parser("validate", help="check data against the schemas and vocabularies")
     d = sub.add_parser("derive", help="write the derived tables as CSV")
     d.add_argument("--out", default="derived", help="output directory (default: derived)")
+    t = sub.add_parser("export-template", help="write the Node-facing workbook (.xlsx); needs: pip install '.[xlsx]'")
+    t.add_argument("--out", default="ucprofile-template.xlsx")
     sub.add_parser("field-guide", help="print the field guide as Markdown, from the schema")
     args = p.parse_args(argv)
     root = Path(args.root)
@@ -47,7 +49,13 @@ def main(argv=None):
         _, ucs, _ = model.load(root)
         print(f"OK: {len(ucs)} use case(s)")
         return 0
-    vocab, ucs, _ = model.load(root)
+    vocab, ucs, nodes = model.load(root)
+    if args.cmd == "export-template":
+        from . import template
+        order = sorted(ucs.values(), key=lambda u: (u["node"], int(u["id"].rsplit("UC", 1)[1])))
+        template.build(vocab, order, nodes, args.out)
+        print(f"Wrote {args.out}")
+        return 0
     tables = derive.write_all(vocab, list(ucs.values()), args.out)
     print(f"Wrote {', '.join(f'{n}.csv' for n in tables)} to {args.out}/")
     return 0

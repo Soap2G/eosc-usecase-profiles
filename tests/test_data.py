@@ -105,3 +105,13 @@ def test_now_and_later_must_not_overlap(copy):
 def test_unknown_field_is_rejected(copy):
     _edit(copy / "data/cern/CERN-UC1.yaml", lambda d: d.update(colour="blue"))
     assert any("colour" in e for e in model.validate(copy))
+
+
+def test_export_template_builds_four_tabs(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    from ucprofile import cli
+    out = tmp_path / "t.xlsx"
+    assert cli.main(["--root", str(ROOT), "export-template", "--out", str(out)]) == 0
+    wb = openpyxl.load_workbook(out)
+    assert wb.sheetnames == ["README", "UC_Profiles", "Vocab", "Summary"]
+    assert wb["UC_Profiles"]["B3"].value == "CERN-UC1" and wb["UC_Profiles"]["B10"].value == "CERN-UC8"
