@@ -80,6 +80,7 @@ def rng(name):
 
 
 def build(vocab, ucs, nodes, out):
+    """ucs = [] gives a blank template: same tabs, dropdowns, vocabulary and formulas, no rows."""
     wb = Workbook()
     readme = wb.active
     readme.title = "README"
@@ -174,9 +175,9 @@ def build(vocab, ucs, nodes, out):
     s["A1"] = "Summary (formulas only: do not type here)"; s["A1"].font = Font(bold=True, size=14)
     s["A2"] = "Use cases"; s["B2"] = f"=COUNTA({uc_id})"
     s["A3"] = "Nodes"; s["B3"] = f'=SUMPRODUCT(({node}<>"")/COUNTIF({node},{node}&""))'
-    s["A4"] = ("Priority is the share of use cases in this sheet that need a requirement. High: 75 % or more. Medium: 37.5 % or more. "
-               "It shows what the Nodes that filled rows need. With one Node, it shows how that Node works. Read '# Nodes' next to it.")
-    s["A4"].alignment = Alignment(wrap_text=True, vertical="top"); s.merge_cells("A4:G4"); s.row_dimensions[4].height = 48
+    s["A4"] = ("Counts describe the use cases in this sheet only. They are not a ranking. With one Node they show how that Node works: "
+               "read '# Nodes' next to each count.")
+    s["A4"].alignment = Alignment(wrap_text=True, vertical="top"); s.merge_cells("A4:G4"); s.row_dimensions[4].height = 34
 
     def section(row, title, heads):
         s.cell(row=row, column=1, value=title).font = Font(bold=True, size=12)
@@ -192,14 +193,13 @@ def build(vocab, ucs, nodes, out):
     def count(col_range, id_cell):
         return f'COUNTIF({col_range},"*"&{id_cell}&"*")'
 
-    r = section(6, "Requirements", ["ID", "Requirement", "Layer", "# UCs (now)", "# UCs (later)", "# Nodes", "Priority"])
+    r = section(6, "Requirements", ["ID", "Requirement", "Layer", "# UCs (now)", "# UCs (later)", "# Nodes"])
     for k in pos["Requirement"]:
         s.cell(row=r, column=1, value=vref("A", k)); s.cell(row=r, column=2, value=vref("C", k)); s.cell(row=r, column=3, value=vref("D", k))
         s.cell(row=r, column=4, value="=" + count(rng("Requirements (now)"), f"$A{r}"))
         s.cell(row=r, column=5, value="=" + count(rng("Requirements (later)"), f"$A{r}"))
         m = f'--ISNUMBER(SEARCH($A{r},{rng("Requirements (now)")}))'
         s.cell(row=r, column=6, value=f'=SUMPRODUCT({m}/(COUNTIFS({node},{node},{rng("Requirements (now)")},"*"&$A{r}&"*")+1-{m}))')
-        s.cell(row=r, column=7, value=f'=IF($B$2=0,"",IF(D{r}/$B$2>=0.75,"High",IF(D{r}/$B$2>=0.375,"Medium","Low")))')
         r += 1
     r = section(r + 1, "Cross-Node patterns", ["ID", "Name", "", "# UCs (now)", "# UCs (later)"])
     for k in pos["Pattern"]:
@@ -256,7 +256,7 @@ def build(vocab, ucs, nodes, out):
     # ---- README -------------------------------------------------------------------------------
     lines = [
         ("EOSC use case profiles: Node template", "h"),
-        ("Status: draft v0. Not endorsed by the WG or by EOSC Gravity. Generated from the repository https://github.com/Soap2G/eosc-usecase-profiles. The rows are the CERN Node worked example.", ""),
+        ("A starting point, not a standard. Not endorsed by the WG or by EOSC Gravity. Adapt it: change columns and vocabulary to fit your Node, and tell us what you changed. Source and issues: https://github.com/Soap2G/eosc-usecase-profiles", ""),
         ("", ""),
         ("Purpose", "b"),
         ("Each Node records the use cases it hosts, the technologies under them, and what has to cross the Node boundary. The aim is to see which capabilities recur, so the WG can derive a minimal interoperability profile. We need technologies (identity, workload submission, containers, storage, data access), not end-user applications.", ""),
@@ -270,13 +270,13 @@ def build(vocab, ucs, nodes, out):
         ("Tabs", "b"),
         ("UC_Profiles: the only tab that Nodes fill. Blue = identity, green = description, orange = federation. Grey columns are hidden by default (catalogue details): unhide them if you need them.", ""),
         ("Vocab: the shared lists (themes, technologies, patterns, requirements). The WG owns them. If nothing fits, do not use free text: ask the WG to add an entry, and tell us the missing item in 'Gaps and open points'.", ""),
-        ("Summary: formulas only. Counts, priorities, the technology matrix (first 24 use cases) and the open points. Do not type here.", ""),
+        ("Summary: formulas only. Counts, the technology matrix (first 24 use cases) and the open points. Do not type here.", ""),
         ("", ""),
         ("Rules", "b"),
         ("D / V: D = stated in the use case text or the public catalogue. V = expected, to verify with the coordinator. The two have separate columns.", ""),
         ("now / later: 'now' = the use case does it, or plans it as described. 'later' = a stated future or potential step. Only 'now' is counted in Summary.", ""),
         ("Confidence: Doc = everything is stated. Mixed = some items are to verify. To verify = mostly expected.", ""),
-        ("Priority bias: priorities reflect the Nodes that filled rows. Read '# Nodes' next to each priority. Recompute as more Nodes add rows (this happens by itself).", ""),
+        ("Counts are a sample, not a ranking: they reflect the Nodes that filled rows. Read '# Nodes' next to each count. They update by themselves when rows are added.", ""),
         ("", ""),
         ("Limits of this sheet", "b"),
         ("The sheet holds up to 200 use cases. The technology matrix shows the first 24. The repository has a checker (ucprofile validate) that is stricter than the dropdowns, and it creates the same tables from YAML files.", ""),

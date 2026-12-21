@@ -46,11 +46,6 @@ def test_requirement_counts_match_sheet_except_later(loaded):
         assert rows[rid]["# UCs (now)"] + rows[rid]["# UCs (later)"] == count, rid
 
 
-def test_r02_is_medium_when_later_is_not_counted(loaded):
-    rows = {r["Req ID"]: r["Priority"] for r in derive.requirements(*loaded)}
-    assert rows["R02"] == "Medium" and rows["R05"] == "High" and rows["R01"] == "High"
-
-
 def test_pattern_counts_match_sheet(loaded):
     rows = {r["Pattern"]: r["# UCs (now)"] + r["# UCs (later)"] for r in derive.patterns(*loaded)}
     assert rows == SHEET_PATTERNS
@@ -115,3 +110,12 @@ def test_export_template_builds_four_tabs(tmp_path):
     wb = openpyxl.load_workbook(out)
     assert wb.sheetnames == ["README", "UC_Profiles", "Vocab", "Summary"]
     assert wb["UC_Profiles"]["B3"].value == "CERN-UC1" and wb["UC_Profiles"]["B10"].value == "CERN-UC8"
+
+
+def test_blank_template_has_no_rows(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    from ucprofile import cli
+    out = tmp_path / "blank.xlsx"
+    assert cli.main(["--root", str(ROOT), "export-template", "--empty", "--out", str(out)]) == 0
+    ws = openpyxl.load_workbook(out)["UC_Profiles"]
+    assert ws["B2"].value == "UC ID" and ws["B3"].value is None

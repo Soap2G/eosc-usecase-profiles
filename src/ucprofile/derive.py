@@ -5,8 +5,6 @@ Only 'now' patterns and requirements are counted. 'later' is reported in its own
 import csv
 from pathlib import Path
 
-HIGH_SHARE = 0.75    # High: at least 6 of 8 use cases
-MEDIUM_SHARE = 0.375  # Medium: at least 3 of 8 use cases
 STORAGE_LAYERS = {"Storage", "Data access protocol", "Data access and transfer"}
 
 
@@ -48,12 +46,10 @@ def requirements(vocab, ucs):
     for r in vocab["requirements"]:
         now = [u for u in ucs if r["id"] in u["requirements"]["now"]]
         later = [u["id"] for u in ucs if r["id"] in u["requirements"].get("later", [])]
-        share = len(now) / len(ucs)
-        priority = "High" if share >= HIGH_SHARE else "Medium" if share >= MEDIUM_SHARE else "Low"
         out.append({"Req ID": r["id"], "Requirement": r["requirement"], "Layer": r["layer"],
                     "# UCs (now)": len(now), "UCs (now)": _ids(u["id"] for u in now),
                     "# Nodes": len({u["node"] for u in now}),
-                    "# UCs (later)": len(later), "UCs (later)": _ids(later), "Priority": priority})
+                    "# UCs (later)": len(later), "UCs (later)": _ids(later)})
     return out
 
 

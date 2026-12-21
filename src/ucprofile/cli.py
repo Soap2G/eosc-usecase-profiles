@@ -33,6 +33,7 @@ def main(argv=None):
     d.add_argument("--out", default="derived", help="output directory (default: derived)")
     t = sub.add_parser("export-template", help="write the Node-facing workbook (.xlsx); needs: pip install '.[xlsx]'")
     t.add_argument("--out", default="ucprofile-template.xlsx")
+    t.add_argument("--empty", action="store_true", help="no use case rows: a blank template for your own Node")
     sub.add_parser("field-guide", help="print the field guide as Markdown, from the schema")
     args = p.parse_args(argv)
     root = Path(args.root)
@@ -53,7 +54,7 @@ def main(argv=None):
     if args.cmd == "export-template":
         from . import template
         order = sorted(ucs.values(), key=lambda u: (u["node"], int(u["id"].rsplit("UC", 1)[1])))
-        template.build(vocab, order, nodes, args.out)
+        template.build(vocab, [] if args.empty else order, nodes, args.out)
         print(f"Wrote {args.out}")
         return 0
     tables = derive.write_all(vocab, list(ucs.values()), args.out)
