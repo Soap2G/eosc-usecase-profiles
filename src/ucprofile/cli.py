@@ -1,4 +1,5 @@
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -24,31 +25,18 @@ def _field_guide(root):
     return "\n".join(lines)
 
 
-def _check_imported(root, out, docs):
-    """Check the imported rows: schema always, vocabulary when the repo has one,
-    and the full repo check when the rows landed in <root>/data."""
-    if (root / "vocab").is_dir() and out.resolve() == (root / "data").resolve():
-        return model.validate(root)
-    errors = []
-    schema = root / "schema/usecase.schema.json"
-    if schema.exists():
-        errors += [e for doc in docs for e in model._schema_errors(schema, doc, doc["id"])]
-    if (root / "vocab").is_dir():
-        vocab, _, _ = model.load(root)
-        ids = model._vocab_ids(vocab, [])
-        for doc in docs:
-            label = doc["id"]
-            for t in doc["technologies"]:
-                if t["id"] not in ids["technologies"]:
-                    errors.append(f"{label}: unknown technology '{t['id']}'")
-            for field, kind in (("patterns", "patterns"), ("requirements", "requirements")):
-                for v in (*doc[field]["now"], *doc[field].get("later", [])):
-                    if v not in ids[kind]:
-                        errors.append(f"{label}: unknown {kind[:-1]} '{v}'")
-            for v in doc["themes"].values():
-                if v not in ids["themes"]:
-                    errors.append(f"{label}: unknown theme '{v}'")
-    return errors
+def _check_imported(root, ucs, nodes):
+    """Run the full repository check (model.validate) on the imported documents, in a scratch copy
+    of schema/ and vocab/, so that nothing is written to the target before the check passes."""
+    import tempfile
+    from . import importer
+    with tempfile.TemporaryDirectory() as tmp:
+        for d in ("schema", "vocab"):
+            if not (root / d).is_dir():
+                return [f"import: {root / d} not found: use --root to point at a ucprofile repository"]
+            shutil.copytree(root / d, Path(tmp) / d)
+        importer.write_all(ucs, nodes, Path(tmp) / "data")
+        return model.validate(tmp)
 
 
 def main(argv=None):
@@ -65,7 +53,7 @@ def main(argv=None):
     e.add_argument("--out", default="ucprofile.xlsx")
     i = sub.add_parser("import", help="read a workbook (.xlsx) back into YAML files at <out>/<node>/<id>.yaml; needs: pip install '.[xlsx]'")
     i.add_argument("--workbook", required=True, help="the .xlsx file to read")
-    i.add_argument("--out", default="data", help="target data directory (default: data)")
+    i.add_argument("--out", default=None, help="target data directory (default: <root>/data)")
     q = sub.add_parser("questions", help="print the coordinator questions as CSV")
     q.add_argument("--out", default=None, help="write to this file instead of stdout")
     sub.add_parser("field-guide", help="print the field guide as Markdown, from the schema")
@@ -87,23 +75,26 @@ def main(argv=None):
         return 0
     if args.cmd == "import":
         from . import importer
-        docs = importer.parse(args.workbook)
+        docs, node_docs, errors = importer.read(args.workbook)
         if not docs:
-            print("import: no use case rows found in UC_Profiles", file=sys.stderr)
-            return 1
-        written = importer.write_all(docs, Path(args.out))
-        print(f"Wrote {len(written)} file(s) to {args.out}/")
-        errors = _check_imported(root, Path(args.out), docs)
+            errors.append("import: no use case rows found in UC_Profiles")
+        errors += _check_imported(root, docs, node_docs) if not errors else []
         if errors:
             print("\n".join(errors), file=sys.stderr)
-            print(f"{len(errors)} error(s): run 'ucprofile validate' for the full check", file=sys.stderr)
+            print(f"{len(errors)} error(s): nothing was written", file=sys.stderr)
             return 1
+        if node_docs is None:
+            print("import: no Node_Technologies rows: node.yaml not written, existing node.yaml not changed", file=sys.stderr)
+        out = Path(args.out) if args.out else root / "data"
+        written = importer.write_all(docs, node_docs, out)
+        print(f"Wrote {len(written)} file(s) to {out}/")
         return 0
     vocab, ucs, nodes = model.load(root)
     if args.cmd in ("export-template", "export"):
         from . import template
         order = sorted(ucs.values(), key=lambda u: (u["node"], int(u["id"].rsplit("UC", 1)[1])))
-        template.build(vocab, [] if getattr(args, "empty", False) else order, nodes, args.out)
+        empty = getattr(args, "empty", False)
+        template.build(vocab, [] if empty else order, {} if empty else nodes, args.out)
         print(f"Wrote {args.out}")
         return 0
     if args.cmd == "questions":

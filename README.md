@@ -20,6 +20,9 @@ pip install -e ".[test,xlsx]"
 ucprofile export-template --empty --out my-node.xlsx    # blank workbook
 ucprofile validate                                      # check the YAML in data/
 ucprofile derive --out derived/                         # counts, matrix, open questions as CSV
+ucprofile export --out my-node.xlsx                      # filled workbook from data/ (tabs UC_Profiles and Node_Technologies)
+ucprofile import --workbook my-node.xlsx                # workbook back to data/<node>/*.yaml, checked first; writes nothing on error
+ucprofile questions                                     # the questions for the coordinators, as CSV
 ```
 
 A Node can also keep its use cases as **YAML files** (`data/<node>/<id>.yaml`) and review them by pull request. The checker enforces the schema and the shared vocabulary. See [docs/add-a-node.md](docs/add-a-node.md), the [field guide](docs/field-guide.md) and the [glossary](docs/glossary.md).
