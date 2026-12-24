@@ -1,8 +1,13 @@
 """Build the Node-facing workbook (.xlsx) from the repository data.
 
-Tabs: README, UC_Profiles (the only tab a Node fills), Vocab (WG-owned lists), Summary (formulas only).
+Tabs: README, UC_Profiles and Node_Technologies (the tabs a Node fills), Vocab (WG-owned lists), Summary (formulas only).
 The workbook opens in Excel, Numbers and Google Sheets. Every number in Summary is a formula.
 """
+from datetime import datetime
+from pathlib import Path
+import re
+import zipfile
+
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.formatting.rule import FormulaRule
@@ -20,6 +25,18 @@ VOLUME = ["GB", "TB", "PB", "TBD"]
 MODE = ["Interactive", "Batch", "Both"]
 CONFIDENCE = ["Doc", "Mixed", "To verify"]
 CAT_STATUS = ["Planned", "In-progress", "Completed", "To check"]
+FEDERATION = ["yes", "users", "indirect", "possibly", "no"]  # = enum in schema/node.schema.json
+NODE_CONF = ["D", "V"]
+NODE_TECH_HEADERS = ["Node", "Technology", "Technology name", "Role", "Federation facing", "Confidence"]
+NODE_TECH_HINTS = [
+    "Node short name. Must equal the folder name in the repo, in lower case.",
+    "Technology ID from the Vocab tab.",
+    "Filled by a formula from the Vocab tab. Not read on import.",
+    "What the technology does at this Node.",
+    "Does a partner Node or a federated user meet it? users = only end users, through a web UI.",
+    "D = stated. V = to verify. This is the Node baseline: it can differ from the use case rows.",
+]
+MAX_NODE_TECH = 200   # rows reserved in Node_Technologies
 
 BLOCKS = {"Identity": "1F4E79", "Description": "2E7D32", "Federation": "B45F06", "Hidden by default": "7F7F7F"}
 LIGHT = {"Identity": "DDEBF7", "Description": "E2F0D9", "Federation": "FCE5CD", "Hidden by default": "EDEDED"}
@@ -79,12 +96,37 @@ def rng(name):
     return f"UC_Profiles!${COL[name]}${FIRST}:${COL[name]}${LAST}"
 
 
+STAMP = datetime(2026, 12, 21, 15, 0, 0)  # presented at the WG meeting of 21 Dec 2026
+_STAMP_W3C = STAMP.strftime("%Y-%m-%dT%H:%M:%SZ")
+# openpyxl overwrites the modified timestamp with datetime.now() at save time
+_MODIFIED = re.compile(rb"(<dcterms:modified[^>]*>)[^<]*(</dcterms:modified>)")
+
+
+def save(wb, out):
+    """Save with fixed document properties and zip timestamps, so two runs give identical bytes."""
+    wb.properties.creator = wb.properties.lastModifiedBy = "ucprofile"
+    wb.properties.created = wb.properties.modified = STAMP
+    wb.save(out)
+    tmp = Path(str(out) + ".tmp")
+    with zipfile.ZipFile(out) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            zi = zipfile.ZipInfo(info.filename, date_time=STAMP.timetuple()[:6])
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = info.external_attr
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                data = _MODIFIED.sub(rb"\g<1>" + _STAMP_W3C.encode() + rb"\g<2>", data)
+            dst.writestr(zi, data)
+    tmp.replace(out)
+
+
 def build(vocab, ucs, nodes, out):
     """ucs = [] gives a blank template: same tabs, dropdowns, vocabulary and formulas, no rows."""
     wb = Workbook()
     readme = wb.active
     readme.title = "README"
     prof = wb.create_sheet("UC_Profiles")
+    ntech = wb.create_sheet("Node_Technologies")
     voc = wb.create_sheet("Vocab")
     summ = wb.create_sheet("Summary")
     bold = Font(bold=True)
@@ -116,6 +158,29 @@ def build(vocab, ucs, nodes, out):
         for c in row:
             c.alignment = Alignment(wrap_text=True, vertical="top")
     th0, th1 = pos["Theme"][0], pos["Theme"][-1]
+
+    # ---- Node_Technologies: the Node baseline (data/<node>/node.yaml), independent of any use case ----
+    first_t, last_t = pos["Technology"][0], pos["Technology"][-1]
+    for i, (h, hint) in enumerate(zip(NODE_TECH_HEADERS, NODE_TECH_HINTS), 1):
+        c = ntech.cell(row=1, column=i, value=h)
+        c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor=BLOCKS["Federation"])
+        c.alignment = Alignment(wrap_text=True, vertical="center")
+        c.comment = Comment(hint, "ucprofile")
+    for c, w in zip("ABCDEF", (9, 12, 36, 60, 18, 12)):
+        ntech.column_dimensions[c].width = w
+    rows_nt = [(doc["node"], t) for _p, doc in sorted(nodes.items()) for t in doc["technologies"]]
+    for r, (node_name, t) in enumerate(rows_nt, 2):
+        for col, v in ((1, node_name), (2, t["tech"]), (4, t.get("role")), (5, t.get("federation_facing")), (6, t["confidence"])):
+            ntech.cell(row=r, column=col, value=v or None).alignment = Alignment(wrap_text=True, vertical="top")
+    for r in range(2, MAX_NODE_TECH + 2):
+        ntech.cell(row=r, column=3, value=f'=IFERROR(VLOOKUP($B{r},Vocab!$A:$C,3,FALSE),"")')
+    for col, formula in (("B", f"=Vocab!$A${first_t}:$A${last_t}"),
+                         ("E", '"' + ",".join(FEDERATION) + '"'), ("F", '"' + ",".join(NODE_CONF) + '"')):
+        v = DataValidation(type="list", formula1=formula, allow_blank=True, showErrorMessage=True,
+                           errorTitle="Value not in list", error="Pick a value from the list.")
+        ntech.add_data_validation(v)
+        v.add(f"{col}2:{col}{MAX_NODE_TECH + 1}")
+    ntech.freeze_panes = "A2"
 
     # ---- UC_Profiles ----------------------------------------------------------------------
     blocks = {}
@@ -228,7 +293,6 @@ def build(vocab, ucs, nodes, out):
             d, v = f'INDEX({rng("Technologies (D)")},{j + 1})', f'INDEX({rng("Technologies (V)")},{j + 1})'
             s.cell(row=r, column=6 + j, value=f'=IF({L(6 + j)}${hdr}="","",IF(ISNUMBER(SEARCH($A{r},{d})),"D",IF(ISNUMBER(SEARCH($A{r},{v})),"V","")))')
         r += 1
-    first_t, last_t = pos["Technology"][0], pos["Technology"][-1]
     r = section(r + 1, "Open points per use case (each one is a question for the coordinator)",
                 ["UC ID", "Coordinator", "", "# gaps", "# technologies to verify (V)", "Storage stated?", "Data volume TBD?"])
     layer = f"Vocab!$D${first_t}:$D${last_t}"; ids = f"Vocab!$A${first_t}:$A${last_t}"
@@ -268,7 +332,7 @@ def build(vocab, ucs, nodes, out):
         ("4. Read the Summary tab. Its 'Open points' list is the list of questions for your coordinators. It shrinks when you fill the gaps.", ""),
         ("", ""),
         ("Tabs", "b"),
-        ("UC_Profiles: the only tab that Nodes fill. Blue = identity, green = description, orange = federation. Grey columns are hidden by default (catalogue details): unhide them if you need them.", ""),
+        ("UC_Profiles and Node_Technologies: the tabs that Nodes fill. Node_Technologies is the Node baseline (what the Node runs, with its role, who meets it and D/V), independent of the use cases. UC_Profiles colours: blue = identity, green = description, orange = federation. Grey columns are hidden by default (catalogue details): unhide them if you need them.", ""),
         ("Vocab: the shared lists (themes, technologies, patterns, requirements). The WG owns them. If nothing fits, do not use free text: ask the WG to add an entry, and tell us the missing item in 'Gaps and open points'.", ""),
         ("Summary: formulas only. Counts, the technology matrix (first 24 use cases) and the open points. Do not type here.", ""),
         ("", ""),
@@ -289,4 +353,4 @@ def build(vocab, ucs, nodes, out):
         elif k == "b":
             c.font = Font(bold=True, size=12)
     readme.column_dimensions["A"].width = 120
-    wb.save(out)
+    save(wb, out)
