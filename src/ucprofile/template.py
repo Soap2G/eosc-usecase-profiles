@@ -3,6 +3,11 @@
 Tabs: README, UC_Profiles (the only tab a Node fills), Vocab (WG-owned lists), Summary (formulas only).
 The workbook opens in Excel, Numbers and Google Sheets. Every number in Summary is a formula.
 """
+from datetime import datetime
+from pathlib import Path
+import re
+import zipfile
+
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.formatting.rule import FormulaRule
@@ -77,6 +82,30 @@ COL = {c[0]: L(i) for i, c in enumerate(COLS, 1)}
 
 def rng(name):
     return f"UC_Profiles!${COL[name]}${FIRST}:${COL[name]}${LAST}"
+
+
+STAMP = datetime(2026, 12, 21, 15, 0, 0)  # presented at the WG meeting of 21 Dec 2026
+_STAMP_W3C = STAMP.strftime("%Y-%m-%dT%H:%M:%SZ")
+# openpyxl overwrites the modified timestamp with datetime.now() at save time
+_MODIFIED = re.compile(rb"(<dcterms:modified[^>]*>)[^<]*(</dcterms:modified>)")
+
+
+def save(wb, out):
+    """Save with fixed document properties and zip timestamps, so two runs give identical bytes."""
+    wb.properties.creator = wb.properties.lastModifiedBy = "ucprofile"
+    wb.properties.created = wb.properties.modified = STAMP
+    wb.save(out)
+    tmp = Path(str(out) + ".tmp")
+    with zipfile.ZipFile(out) as src, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            zi = zipfile.ZipInfo(info.filename, date_time=STAMP.timetuple()[:6])
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = info.external_attr
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                data = _MODIFIED.sub(rb"\g<1>" + _STAMP_W3C.encode() + rb"\g<2>", data)
+            dst.writestr(zi, data)
+    tmp.replace(out)
 
 
 def build(vocab, ucs, nodes, out):
@@ -289,4 +318,4 @@ def build(vocab, ucs, nodes, out):
         elif k == "b":
             c.font = Font(bold=True, size=12)
     readme.column_dimensions["A"].width = 120
-    wb.save(out)
+    save(wb, out)
