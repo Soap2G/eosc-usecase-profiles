@@ -15,9 +15,10 @@ def built(tmp_path_factory):
     return out
 
 
-def test_site_builds_the_three_views(built):
+def test_site_builds_the_views(built):
     assert (built / "index.html").exists()
     assert (built / "matrix.html").exists()
+    assert (built / "graph.html").exists()
     _, ucs, _ = model.load(ROOT)
     for uc_id in (u["id"] for u in ucs.values()):
         assert (built / "usecase" / f"{uc_id}.html").exists()

@@ -1,13 +1,13 @@
 """Static site mock-up, generated from data/ and vocab/. No backend, no network.
 
-Three views: use case index, use case page, technology by use case matrix.
+Four views: use case index, use case page, technology by use case matrix, use case to Node graph.
 Every page carries the Mock-up banner. The site reports what the data say; it does not
 grade use cases or Nodes: no score, no label, no ranking. Counts describe the sample.
 """
 import html
 from pathlib import Path
 
-from . import derive
+from . import derive, graph
 
 BANNER = ("Mock-up", "Static pages generated from data/ in the eosc-usecase-profiles repository. "
           "A working mock-up for the Federated Storage and Compute WG, not a WG endorsement. "
@@ -18,57 +18,132 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def _page(title, active, body):
-    nav = "".join(f'<a href="{href}"{" class=active" if key == active else ""}>{label}</a>'
-                  for key, href, label in (("", "index.html", "Use cases"), ("matrix", "matrix.html", "Technology matrix")))
+# Visual style follows the auto-agents web UI: dark, warm grey, monospace headings, system fonts only.
+# Theme variables are in :root; other pages (for example the graph) use them.
+CSS = """
+:root { color-scheme: dark;
+  --bg: #12110f; --surface: #1b1a17; --raised: #24231f; --text: #eeeae2; --muted: #b4afa4;
+  --border: #3b3933; --strong: #746d61; --accent: #ead7ad; --link: #a9c4a0; --link-line: #5d7156;
+  --warn: #ff6a3d; --ok: #2fbf71; --verify: #fecb02;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font: 16px/1.55 var(--sans); color: var(--text); background: var(--bg); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+main { flex: 1; }
+a { color: var(--link); text-underline-offset: 4px; text-decoration-color: var(--link-line); }
+a:hover { text-decoration-color: var(--link); }
+a:focus-visible, select:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { font-family: var(--mono); font-weight: 600; line-height: 1.2; letter-spacing: -.04em; }
+h1 { font-size: clamp(1.5rem, 3.5vw, 2.3rem); margin-bottom: 14px; }
+h2 { font-size: 1.2rem; margin-bottom: 14px; }
+h3 { font-size: 1rem; margin: 14px 0 6px; }
+p { margin-block: 6px; }
+ul { padding-left: 1.2rem; margin-block: 6px 12px; }
+li { margin-block: 4px; }
+li::marker { color: var(--strong); }
+header, main, footer, .banner { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 32px; }
+.skip-link { position: absolute; top: 8px; left: 8px; transform: translateY(-200%); padding: 8px 12px;
+  background: var(--text); color: var(--bg); }
+.skip-link:focus { transform: none; }
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; min-height: 72px;
+  border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; font: 600 1rem var(--mono);
+  color: var(--text); text-decoration: none; }
+.mark { display: flex; gap: 2px; padding: 5px 6px; border: 1px solid var(--strong); border-radius: 3px; }
+.mark i { display: block; width: 5px; height: 18px; border-radius: 1px; background: var(--ok); }
+.mark i:nth-child(2) { background: var(--verify); }
+.mark i:nth-child(3) { background: #6aa5e8; }
+header nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+header nav a { font: .78rem var(--mono); color: var(--muted); text-decoration: none; padding: 4px 0;
+  border-bottom: 2px solid transparent; }
+header nav a:hover { color: var(--text); }
+header nav a.active { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
+.banner { width: calc(100% - 64px); max-width: 1056px; margin-top: 20px; padding: 12px 16px;
+  background: var(--surface); border: 2px dashed var(--warn); border-radius: 5px; }
+.banner strong { font: 600 .8rem var(--mono); color: var(--warn); text-transform: uppercase;
+  letter-spacing: .08em; }
+.banner p { margin: 4px 0 0; font-size: .85rem; }
+.page { padding-block: 32px 64px; }
+.panel { margin-top: 24px; padding: 22px 26px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 5px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { font: .68rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+  vertical-align: bottom; }
+th a { white-space: nowrap; }
+tr:hover td { background: var(--raised); }
+td.id { font-family: var(--mono); font-size: .82rem; white-space: nowrap; }
+.num { text-align: right; font-family: var(--mono); }
+th.num { min-width: 7em; }
+/* D and V are told apart by the letter and by solid or dashed outline, not only by colour. */
+.D, .V { display: inline-block; min-width: 1.9em; padding: 1px 7px; text-align: center; border-radius: 2px;
+  font: 600 .72rem var(--mono); }
+.D { background: var(--ok); color: var(--bg); border: 1px solid var(--ok); }
+.V { color: var(--verify); border: 1px dashed var(--verify); }
+.legend { font-size: .9rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.filters label { font: .72rem var(--mono); color: var(--muted); text-transform: uppercase;
+  letter-spacing: .06em; }
+select, button, input { font: .85rem var(--sans); color: var(--text); background: var(--raised);
+  border: 1px solid var(--strong); border-radius: 3px; padding: 4px 8px; max-width: 100%; }
+.filters select { margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.note { color: var(--muted); font-size: .85rem; }
+.back { font: .74rem var(--mono); }
+dl { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 8px 20px; margin: 0;
+  overflow-wrap: anywhere; }
+dt { font: .72rem/2.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+dd { margin: 0; }
+footer { padding-block: 20px; border-top: 1px solid var(--border); font: .72rem var(--mono);
+  color: var(--muted); }
+@media (max-width: 600px) {
+  header, main, footer { padding-inline: 16px; }
+  .banner { width: calc(100% - 32px); }
+  .panel { padding: 16px; }
+  dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  dd { margin-bottom: 8px; }
+}
+"""
+
+
+def _page(title, active, body, root=""):
+    """Wrap a page. `root` is the relative path from the page to the site root ("../" for use case pages)."""
+    nav = "".join(
+        f'<a href="{root}{href}"{" class=active aria-current=page" if key == active else ""}>{label}</a>'
+        for key, href, label in (("", "index.html", "Use cases"), ("matrix", "matrix.html", "Technology matrix"),
+                                   ("graph", "graph.html", "Graph")))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#12110f">
 <title>{esc(title)} — EOSC FC WG use case profiles (mock-up)</title>
-<style>
-body {{ font-family: system-ui, sans-serif; margin: 0; color: #1a1a2e; }}
-header {{ padding: 1rem 1.5rem 0; }}
-h1 {{ font-size: 1.3rem; margin: 0 0 .5rem; }}
-nav a {{ margin-right: 1rem; text-decoration: none; color: #26408b; }}
-nav a.active {{ font-weight: 700; text-decoration: underline; }}
-.banner {{ margin: 0 1.5rem 1rem; padding: .6rem 1rem; border: 2px dashed #b23a48;
-  background: #fdf0f2; border-radius: 6px; }}
-.banner strong {{ color: #b23a48; text-transform: uppercase; letter-spacing: .05em; }}
-.banner p {{ margin: .2rem 0 0; font-size: .9rem; }}
-main {{ padding: 0 1.5rem 2rem; }}
-table {{ border-collapse: collapse; margin: .5rem 0 1rem; }}
-th, td {{ border: 1px solid #cfd2d8; padding: .3rem .6rem; text-align: left; vertical-align: top;
-  font-size: .92rem; }}
-th {{ background: #eef1f6; }}
-td.num, th.num {{ text-align: right; }}
-.D {{ background: #e3f2e4; font-weight: 700; }}
-.V {{ background: #fdf3e0; font-weight: 700; }}
-.legend {{ font-size: .9rem; }}
-.legend .D, .legend .V {{ padding: 0 .4rem; }}
-.filters label {{ margin-right: 1rem; }}
-.note {{ color: #555; font-size: .88rem; }}
-dl {{ display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }}
-dt {{ font-weight: 600; }}
-dd {{ margin: 0; }}
-section {{ margin-bottom: 1.5rem; }}
-h2 {{ font-size: 1.1rem; margin-bottom: .3rem; }}
-ul {{ margin: .3rem 0; }}
-</style>
+<style>{CSS}</style>
 </head>
 <body>
+<a class="skip-link" href="#content">Skip to content</a>
 <header>
-<h1>{esc(title)}</h1>
-<nav>{nav}</nav>
+<a class="brand" href="{root}index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EOSC use case profiles</span></a>
+<nav aria-label="Main">{nav}</nav>
 </header>
 <div class="banner" id="mock-up-banner"><strong>{esc(BANNER[0])}</strong><p>{esc(BANNER[1])}</p></div>
-<main>
+<main class="page" id="content">
+<h1>{esc(title)}</h1>
 {body}
 </main>
+<footer>Generated from data/ and vocab/. No backend, no network.</footer>
 </body>
 </html>
 """
+
+
+def _scroll(label, table):
+    """A panel that scrolls a wide table, reachable by keyboard."""
+    return f'<div class="panel" role="region" aria-label="{esc(label)}" tabindex="0">{table}</div>'
 
 
 def _uc_href(uc):
@@ -94,7 +169,7 @@ def _index(vocab, ucs):
         rows.append(
             f'<tr data-node="{esc(u["node"])}" data-theme="{esc(u["themes"]["primary"])}" '
             f'data-pattern="{" ".join(u["patterns"]["now"])}">'
-            f'<td><a href="{_uc_href(u)}">{esc(u["id"])}</a></td>'
+            f'<td class="id"><a href="{_uc_href(u)}">{esc(u["id"])}</a></td>'
             f'<td>{esc(u["title"])}</td><td>{esc(u["node"])}</td><td>{esc(u["type"])}</td>'
             f'<td>{esc(u["themes"]["primary"])}'
             + (f'<br><span class="note">secondary: {esc(u["themes"]["secondary"])}</span>'
@@ -102,15 +177,13 @@ def _index(vocab, ucs):
             + f'</td><td>{pats}</td></tr>')
     body = f"""<p>One row per use case profile in <code>data/</code>. Open a use case for its full profile.
 Filters work on the Node, the primary theme and the patterns listed as <em>now</em>.</p>
-<section class="filters">
+<section class="panel filters" aria-label="Filters">
 <label>Node <select id="f-node"><option value="">all</option>{options(nodes)}</select></label>
 <label>Theme <select id="f-theme"><option value="">all</option>{options(themes)}</select></label>
 <label>Pattern (now) <select id="f-pattern"><option value="">all</option>{options(patterns)}</select></label>
 </section>
-<table id="uc-table">
-<tr><th>ID</th><th>Title</th><th>Node</th><th>Type</th><th>WG theme</th><th>Patterns (now)</th></tr>
-{''.join(rows)}
-</table>
+{_scroll("Use cases", '<table id="uc-table"><tr><th>ID</th><th>Title</th><th>Node</th><th>Type</th>'
+                      '<th>WG theme</th><th>Patterns (now)</th></tr>' + ''.join(rows) + '</table>')}
 <script>
 for (const id of ["f-node", "f-theme", "f-pattern"]) {{
   document.getElementById(id).addEventListener("change", () => {{
@@ -159,20 +232,21 @@ def _usecase(vocab, u):
     tech_rows = "".join(
         f'<tr><td>{esc(t["id"])}</td><td>{esc(techs[t["id"]]["name"])}</td>'
         f'<td>{esc(techs[t["id"]]["layer"])}</td><td>{esc(techs[t["id"]].get("interface", ""))}</td>'
-        f'<td class="{esc(t["confidence"])}">{esc(t["confidence"])}</td></tr>'
+        f'<td><span class="{esc(t["confidence"])}">{esc(t["confidence"])}</span></td></tr>'
         for t in u["technologies"])
-    body = f"""<p><a href="../index.html">← All use cases</a></p>
-<section><h2>Profile</h2>{_kv([
+    body = f"""<p class="back"><a href="../index.html">← All use cases</a></p>
+<section class="panel"><h2>Profile</h2>{_kv([
     ("ID", esc(u["id"])), ("Title", esc(u["title"])), ("Node", esc(u["node"])),
     ("Type", esc(u["type"])), ("Coordinator", esc(u.get("coordinator", ""))),
     ("Lead node", esc(u.get("lead_node", ""))), ("Nodes in the UC text", esc(u.get("nodes_uc_text", ""))),
+    ("Nodes used", esc("; ".join(f"{n['node']}: {', '.join(n['for'])}" for n in u.get("node_use", [])))),
     ("EOSC catalogue", cat_dd),
     ("WG theme", esc(u["themes"]["primary"]) + (f" (secondary: {esc(u['themes']['secondary'])})"
      if u["themes"].get("secondary") else "")),
     ("Target users", esc(u.get("target_users", ""))),
     ("Row confidence as entered by the Node", esc(u.get("confidence", ""))),
 ])}</section>
-<section><h2>Data</h2>{_kv([
+<section class="panel"><h2>Data</h2>{_kv([
     ("Openness", esc(data.get("openness", "")) + f' <span class="note">{esc(data.get("openness_note", ""))}</span>'
      if data.get("openness") else ""),
     ("Sources", esc(data.get("sources", ""))),
@@ -181,7 +255,7 @@ def _usecase(vocab, u):
     ("Access", esc(", ".join(data.get("access", []))) + f' <span class="note">{esc(data.get("access_note", ""))}</span>'
      if data.get("access") else ""),
 ])}</section>
-<section><h2>Compute</h2>{_kv([
+<section class="panel"><h2>Compute</h2>{_kv([
     ("Profile", esc(compute.get("profile", ""))),
     ("Orchestration", esc(compute.get("orchestration", ""))),
     ("Software environment", esc(", ".join(compute.get("software_env", [])))
@@ -189,21 +263,21 @@ def _usecase(vocab, u):
      if compute.get("software_env") else ""),
     ("Mode", esc(compute.get("mode", ""))),
 ])}</section>
-<section><h2>Cross-Node patterns</h2>
+<section class="panel"><h2>Cross-Node patterns</h2>
 <p><strong>Now:</strong></p><ul>{pat_list(u["patterns"]["now"])}</ul>
 <p><strong>Later (stated future or potential step; not counted in the derived tables):</strong></p>
 <ul>{pat_list(u["patterns"].get("later", []))}</ul>
 <p><strong>What crosses the Node boundary:</strong> {esc(u.get("crosses_boundary", ""))}</p></section>
-<section><h2>Interoperability requirements</h2>
+<section class="panel"><h2>Interoperability requirements</h2>
 <p><strong>Now:</strong></p><ul>{req_list(u["requirements"]["now"])}</ul>
 <p><strong>Later:</strong></p><ul>{req_list(u["requirements"].get("later", []))}</ul></section>
-<section><h2>Technologies</h2>
+<section class="panel"><h2>Technologies</h2>
 <p class="legend legend-note"><span class="D">D</span> stated in the use case text or the public catalogue;
 <span class="V">V</span> expected, to verify with the coordinator.</p>
 <table><tr><th>ID</th><th>Technology</th><th>Layer</th><th>Interface</th><th>D/V</th></tr>{tech_rows}</table></section>
-<section><h2>Implementation status</h2><p>{esc(u.get("implementation_status", "Not stated."))}</p></section>
-<section><h2>Gaps and open questions</h2><ul>{''.join(f'<li>{esc(g)}</li>' for g in u.get("gaps", [])) or "<li>None recorded.</li>"}</ul></section>"""
-    return _page(f'{u["id"]} — {u["title"]}', "", body)
+<section class="panel"><h2>Implementation status</h2><p>{esc(u.get("implementation_status", "Not stated."))}</p></section>
+<section class="panel"><h2>Gaps and open questions</h2><ul>{''.join(f'<li>{esc(g)}</li>' for g in u.get("gaps", [])) or "<li>None recorded.</li>"}</ul></section>"""
+    return _page(f'{u["id"]} — {u["title"]}', "", body, root="../")
 
 
 def _matrix(vocab, ucs):
@@ -211,7 +285,7 @@ def _matrix(vocab, ucs):
     head = "".join(f'<th><a href="usecase/{esc(c)}.html">{esc(c)}</a></th>' for c in [u["id"] for u in ucs])
     body_rows = []
     for r in rows:
-        cells = "".join(f'<td class="{esc(r[c])}">{esc(r[c])}</td>' if r[c] else "<td></td>"
+        cells = "".join(f'<td><span class="{esc(r[c])}">{esc(r[c])}</span></td>' if r[c] else "<td></td>"
                         for c in [u["id"] for u in ucs])
         body_rows.append(f'<tr><td>{esc(r["Tech ID"])}</td><td>{esc(r["Technology"])}</td>'
                          f'<td>{esc(r["Layer"])}</td>{cells}'
@@ -219,21 +293,21 @@ def _matrix(vocab, ucs):
     body = f"""<p>Which technology each use case uses, from <code>data/</code>.
 <span class="legend"><span class="D">D</span> stated in the text or the catalogue;
 <span class="V">V</span> expected, to verify.</span></p>
-<table><tr><th>Tech ID</th><th>Technology</th><th>Layer</th>{head}
-<th class="num"># UCs (D or V)</th><th class="num"># UCs (D)</th></tr>
-{''.join(body_rows)}
-</table>
+{_scroll("Technology by use case matrix",
+         '<table><tr><th>Tech ID</th><th>Technology</th><th>Layer</th>' + head
+         + '<th class="num"># UCs (D or V)</th><th class="num"># UCs (D)</th></tr>' + ''.join(body_rows) + '</table>')}
 <p class="note">The counts describe this sample of use cases; they are computed from the data and are not a
 ranking of use cases or Nodes. Only technologies listed by the use case itself appear here.</p>"""
     return _page("Technology by use case", "matrix", body)
 
 
-def build(vocab, ucs, outdir):
-    """Write the site. Returns the list of files written. Reads only vocab/ and the use case dicts."""
+def build(vocab, ucs, node_baselines, outdir):
+    """Write the site. Returns the list of files written. Reads only its arguments."""
     out = Path(outdir)
     (out / "usecase").mkdir(parents=True, exist_ok=True)
     written = []
-    for name, text in (("index.html", _index(vocab, ucs)), ("matrix.html", _matrix(vocab, ucs))):
+    for name, text in (("index.html", _index(vocab, ucs)), ("matrix.html", _matrix(vocab, ucs)),
+                       ("graph.html", _page("Use cases and Nodes", "graph", graph.graph_body(vocab, ucs, node_baselines)))):
         (out / name).write_text(text, encoding="utf-8")
         written.append(str(out / name))
     for u in ucs:

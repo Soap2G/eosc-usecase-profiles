@@ -5,6 +5,24 @@ type: Technical
 coordinator: Tibor Simko
 lead_node: CERN
 nodes_uc_text: CERN
+node_use:
+- node: SURF
+  for:
+  - storage
+  - compute
+- node: Italy
+  for:
+  - storage
+- node: Poland
+  for:
+  - storage
+- node: EOSCEU
+  for:
+  - storage
+- node: Finland
+  for:
+  - storage
+  - compute
 catalogue:
   status: To check
   url: https://eosc.eu/use-cases/cms-open-data-processing-and-simulations

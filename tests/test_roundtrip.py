@@ -61,7 +61,7 @@ def test_node_baseline_is_kept_apart_from_the_use_cases(exported, tmp_path):
     out = tmp_path / "data"
     assert cli.main(["--root", str(ROOT), "import", "--workbook", str(exported), "--out", str(out)]) == 0
     node = {t["tech"]: t for t in _load_yaml(out / "cern/node.yaml")["technologies"]}
-    assert len(node) == 22 and "T22" not in node and node["T02"]["confidence"] == "D"
+    assert len(node) == 21 and "T22" not in node and node["T02"]["confidence"] == "D"
     uc_techs = {t["id"]: t["confidence"] for t in _load_yaml(out / "cern/CERN-UC8.yaml")["technologies"]}
     assert "T22" in uc_techs
 

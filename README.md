@@ -23,7 +23,7 @@ ucprofile derive --out derived/                         # counts, matrix, open q
 ucprofile export --out my-node.xlsx                      # filled workbook from data/ (tabs UC_Profiles and Node_Technologies)
 ucprofile import --workbook my-node.xlsx                # workbook back to data/<node>/*.yaml, checked first; writes nothing on error
 ucprofile questions                                     # the questions for the coordinators, as CSV
-ucprofile site --out site                                # static site mock-up: use case index, use case pages, technology matrix
+ucprofile site --out site                                # static site mock-up: use case index, use case pages, technology matrix, use case to Node graph
 ```
 
 A Node can also keep its use cases as **YAML files** (`data/<node>/<id>.yaml`) and review them by pull request. The checker enforces the schema and the shared vocabulary. See [docs/add-a-node.md](docs/add-a-node.md), the [field guide](docs/field-guide.md) and the [glossary](docs/glossary.md).
@@ -43,7 +43,7 @@ This is a first cut, made from one Node's worked example (8 CERN use cases). Exp
 - **Technology, not tool.** Many entries name a product. A profile needs the interface (protocol, API, token profile). Please help move entries to that level.
 - **Supply side.** The sheet records what use cases need. A profile also needs what each Node offers at its boundary, and which software provides it. This is not built yet.
 - **Gravity.** Rows should carry the Gravity ID, and the schema should serve as enrichment columns for Gravity's collection, not a second catalogue. We need EOSC Gravity's view on this.
-- **Fewer fields.** 35 columns is too many for a Node to fill. Tell us which ones you would drop.
+- **Fewer fields.** 36 columns is too many for a Node to fill. Tell us which ones you would drop.
 
 How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 

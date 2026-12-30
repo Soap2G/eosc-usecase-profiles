@@ -38,8 +38,8 @@ NODE_TECH_HINTS = [
 ]
 MAX_NODE_TECH = 200   # rows reserved in Node_Technologies
 
-BLOCKS = {"Identity": "1F4E79", "Description": "2E7D32", "Federation": "B45F06", "Hidden by default": "7F7F7F"}
-LIGHT = {"Identity": "DDEBF7", "Description": "E2F0D9", "Federation": "FCE5CD", "Hidden by default": "EDEDED"}
+BLOCKS = {"Identity": "1F4E79", "Description": "2E7D32", "Federation": "B45F06", "Hidden by default": "7F7F7F", "Node use": "5B2C83"}
+LIGHT = {"Identity": "DDEBF7", "Description": "E2F0D9", "Federation": "FCE5CD", "Hidden by default": "EDEDED", "Node use": "E8DAF0"}
 
 # header, block, width, getter(uc) -> value, hint, validation key
 def _join(x):
@@ -88,6 +88,7 @@ COLS = [
     ("Nodes involved (UC text)", "Hidden by default", 20, lambda u: u.get("nodes_uc_text", ""), "Nodes named in your own description.", None),
     ("Nodes involved (catalogue)", "Hidden by default", 20, lambda u: u.get("catalogue", {}).get("nodes", ""), "Nodes shown on eosc.eu.", None),
     ("Catalogue note", "Hidden by default", 24, lambda u: u.get("catalogue", {}).get("note", ""), "A mismatch or qualifier.", None),
+    ("Nodes used", "Node use", 34, lambda u: "; ".join(f"{n['node']}: {_join(n['for'])}" for n in u.get("node_use", [])), "Nodes this use case uses, and for what (storage, compute). Example: Italy: storage, compute; Poland: storage", None),
 ]
 COL = {c[0]: L(i) for i, c in enumerate(COLS, 1)}
 

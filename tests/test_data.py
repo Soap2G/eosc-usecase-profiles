@@ -119,3 +119,8 @@ def test_blank_template_has_no_rows(tmp_path):
     assert cli.main(["--root", str(ROOT), "export-template", "--empty", "--out", str(out)]) == 0
     ws = openpyxl.load_workbook(out)["UC_Profiles"]
     assert ws["B2"].value == "UC ID" and ws["B3"].value is None
+
+
+def test_node_use_must_name_a_known_node(copy):
+    _edit(copy / "data/cern/CERN-UC1.yaml", lambda d: d.update(node_use=[{"node": "Atlantis", "for": ["storage"]}]))
+    assert any("node.yaml for 'Atlantis'" in e for e in model.validate(copy))
