@@ -9,6 +9,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -e ".[test,xlsx]"
       - run: ucprofile validate
+      - run: ucprofile site --out site   # the static site mock-up builds from data/ only
       - run: pytest -q
       - name: Field guide is up to date
         run: ucprofile field-guide | diff - docs/field-guide.md

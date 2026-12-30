@@ -56,6 +56,8 @@ def main(argv=None):
     i.add_argument("--out", default=None, help="target data directory (default: <root>/data)")
     q = sub.add_parser("questions", help="print the coordinator questions as CSV")
     q.add_argument("--out", default=None, help="write to this file instead of stdout")
+    s = sub.add_parser("site", help="build the static site mock-up (index, use case pages, technology matrix)")
+    s.add_argument("--out", default="site", help="output directory (default: site)")
     sub.add_parser("field-guide", help="print the field guide as Markdown, from the schema")
     args = p.parse_args(argv)
     root = Path(args.root)
@@ -111,6 +113,12 @@ def main(argv=None):
             w = csv.DictWriter(sys.stdout, fieldnames=["UC", "Ask", "Kind", "Question"])
             w.writeheader()
             w.writerows(rows)
+        return 0
+    if args.cmd == "site":
+        from . import site
+        order = sorted(ucs.values(), key=lambda u: (u["node"], int(u["id"].rsplit("UC", 1)[1])))
+        written = site.build(vocab, order, args.out)
+        print(f"Wrote {len(written)} page(s) to {args.out}/")
         return 0
     tables = derive.write_all(vocab, list(ucs.values()), args.out)
     print(f"Wrote {', '.join(f'{n}.csv' for n in tables)} to {args.out}/")
