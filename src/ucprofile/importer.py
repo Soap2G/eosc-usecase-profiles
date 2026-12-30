@@ -27,7 +27,7 @@ LIST_COLS = {  # column header -> (separator, target list)
 }
 
 # key order in the written YAML files (matches the schema order)
-ORDER = ["id", "gravity_id", "node", "title", "type", "coordinator", "lead_node", "nodes_uc_text",
+ORDER = ["id", "gravity_id", "node", "title", "type", "coordinator", "lead_node", "nodes_uc_text", "node_use",
          "catalogue", "themes", "target_users", "data", "compute", "patterns", "crosses_boundary",
          "requirements", "technologies", "implementation_status", "gaps", "confidence"]
 DATA_ORDER = ["openness", "openness_note", "sources", "volume", "volume_note", "access", "access_note"]
@@ -81,6 +81,15 @@ def _uc(row, idx):
                      ("Confidence", "confidence")):
         if _s(row, idx, col):
             uc[key] = _s(row, idx, col)
+    use = []
+    for part in _s(row, idx, "Nodes used").split(";"):
+        if part.strip():
+            node, sep, what = part.partition(":")
+            if not sep:
+                raise ValueError(f"'Nodes used' must read 'Node: storage, compute; ...', got {part.strip()!r}")
+            use.append({"node": node.strip(), "for": [x.strip() for x in what.split(",") if x.strip()]})
+    if use:
+        uc["node_use"] = use
     cat = {}
     for col, key in (("Catalogue status", "status"), ("Catalogue link", "url"),
                      ("Nodes involved (catalogue)", "nodes"), ("Catalogue note", "note")):

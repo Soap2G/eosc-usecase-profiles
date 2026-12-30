@@ -87,6 +87,11 @@ def validate(root):
         tech_ids = [t["id"] for t in doc["technologies"]]
         if len(tech_ids) != len(set(tech_ids)):
             errors.append(f"{label}: a technology is listed twice")
+        known = {n.get("node") for n in nodes.values()}
+        used = [n["node"] for n in doc.get("node_use", [])]
+        errors += [f"{label}: node_use: no data/<node>/node.yaml for '{n}'" for n in used if n not in known]
+        if len(used) != len(set(used)):
+            errors.append(f"{label}: node_use: a Node is listed twice")
 
     for path, doc in nodes.items():
         label = str(path.relative_to(root))

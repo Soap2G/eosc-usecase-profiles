@@ -19,6 +19,17 @@
     "coordinator": {"$ref": "#/$defs/text", "description": "Person or project that leads the use case."},
     "lead_node": {"$ref": "#/$defs/text", "description": "Node that owns the use case."},
     "nodes_uc_text": {"$ref": "#/$defs/text", "description": "Nodes named in the Node's own description."},
+    "node_use": {
+      "type": "array",
+      "description": "Nodes that this use case uses, as stated by its owner, and for what.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["node", "for"],
+        "properties": {
+          "node": {"$ref": "#/$defs/text"},
+          "for": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["storage", "compute"]}}
+        }
+      }
+    },
     "catalogue": {
       "type": "object", "additionalProperties": false,
       "description": "What the public EOSC catalogue (eosc.eu) shows.",

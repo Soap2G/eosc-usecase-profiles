@@ -1,0 +1,12 @@
+# Placeholder: Node listed on https://open-science-cloud.ec.europa.eu/resources/nodes (read 2026-12-30).
+# Only the technologies that CERN-UC8 uses; the rest is not collected yet.
+node: Italy
+technologies:
+- tech: T17
+  role: Partner-side storage in FORGE
+  federation_facing: 'yes'
+  confidence: D
+- tech: T22
+  role: Galaxy used by FORGE (CERN-UC8)
+  federation_facing: 'yes'
+  confidence: D

@@ -8,6 +8,7 @@
 | `coordinator` (optional) |  | Person or project that leads the use case. |
 | `lead_node` (optional) |  | Node that owns the use case. |
 | `nodes_uc_text` (optional) |  | Nodes named in the Node's own description. |
+| `node_use` (optional) |  | Nodes that this use case uses, as stated by its owner, and for what. |
 | `catalogue` (optional) |  | What the public EOSC catalogue (eosc.eu) shows. |
 | `catalogue.status` (optional) | Planned, In-progress, Completed, To check | Status on eosc.eu. Use To check when not yet looked up. |
 | `catalogue.url` (optional) |  | Page on eosc.eu. |

@@ -5,6 +5,11 @@ type: Scientific
 coordinator: FORGE Project, Area Science Park
 lead_node: Italy
 nodes_uc_text: CERN, Italy
+node_use:
+- node: Italy
+  for:
+  - storage
+  - compute
 catalogue:
   status: Completed
   url: https://eosc.eu/use-cases/distributed-data-management-between-hep-and-genomics

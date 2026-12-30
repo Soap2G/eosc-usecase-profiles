@@ -35,6 +35,11 @@ def _check_imported(root, ucs, nodes):
             if not (root / d).is_dir():
                 return [f"import: {root / d} not found: use --root to point at a ucprofile repository"]
             shutil.copytree(root / d, Path(tmp) / d)
+        # A Node with no technologies has no row in the workbook, and import never deletes a node.yaml:
+        # check against the baselines the repository already has, with the imported ones on top.
+        for path in (root / "data").glob("*/node.yaml"):
+            (Path(tmp) / "data" / path.parent.name).mkdir(parents=True)
+            shutil.copy(path, Path(tmp) / "data" / path.parent.name / "node.yaml")
         importer.write_all(ucs, nodes, Path(tmp) / "data")
         return model.validate(tmp)
 
@@ -117,7 +122,7 @@ def main(argv=None):
     if args.cmd == "site":
         from . import site
         order = sorted(ucs.values(), key=lambda u: (u["node"], int(u["id"].rsplit("UC", 1)[1])))
-        written = site.build(vocab, order, args.out)
+        written = site.build(vocab, order, list(nodes.values()), args.out)
         print(f"Wrote {len(written)} page(s) to {args.out}/")
         return 0
     tables = derive.write_all(vocab, list(ucs.values()), args.out)

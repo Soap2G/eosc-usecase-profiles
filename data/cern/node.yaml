@@ -64,10 +64,6 @@ technologies:
   role: Executes Rucio transfers
   federation_facing: indirect
   confidence: V
-- tech: T17
-  role: Partner-side storage in FORGE
-  federation_facing: 'yes'
-  confidence: D
 - tech: T18
   role: Publishes open datasets, recipes and provenance
   federation_facing: users
