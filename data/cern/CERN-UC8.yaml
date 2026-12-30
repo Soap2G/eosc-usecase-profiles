@@ -4,6 +4,7 @@ title: Distributed data management between HEP and genomics (FORGE)
 type: Scientific
 coordinator: FORGE Project, Area Science Park
 lead_node: Italy
+offered_by: node
 nodes_uc_text: CERN, Italy
 node_use:
 - node: Italy

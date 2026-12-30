@@ -7,6 +7,7 @@
 | `type` | Scientific, Technical, Training, Training/Technical | Gravity classification. |
 | `coordinator` (optional) |  | Person or project that leads the use case. |
 | `lead_node` (optional) |  | Node that owns the use case. |
+| `offered_by` (optional) | node, user | Who offers the use case. node = the lead Node (or, without one, the Node that contributes it) offers it and the resources for it. user = a user or project offers it. Empty = not stated. |
 | `nodes_uc_text` (optional) |  | Nodes named in the Node's own description. |
 | `node_use` (optional) |  | Nodes that this use case uses, as stated by its owner, and for what. |
 | `catalogue` (optional) |  | What the public EOSC catalogue (eosc.eu) shows. |

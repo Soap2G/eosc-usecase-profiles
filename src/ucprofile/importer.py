@@ -27,7 +27,7 @@ LIST_COLS = {  # column header -> (separator, target list)
 }
 
 # key order in the written YAML files (matches the schema order)
-ORDER = ["id", "gravity_id", "node", "title", "type", "coordinator", "lead_node", "nodes_uc_text", "node_use",
+ORDER = ["id", "gravity_id", "node", "title", "type", "coordinator", "lead_node", "offered_by", "nodes_uc_text", "node_use",
          "catalogue", "themes", "target_users", "data", "compute", "patterns", "crosses_boundary",
          "requirements", "technologies", "implementation_status", "gaps", "confidence"]
 DATA_ORDER = ["openness", "openness_note", "sources", "volume", "volume_note", "access", "access_note"]
@@ -78,7 +78,7 @@ def _uc(row, idx):
                      ("Nodes involved (UC text)", "nodes_uc_text"),
                      ("What crosses the Node boundary", "crosses_boundary"),
                      ("Implementation status", "implementation_status"),
-                     ("Confidence", "confidence")):
+                     ("Confidence", "confidence"), ("Offered by", "offered_by")):
         if _s(row, idx, col):
             uc[key] = _s(row, idx, col)
     use = []

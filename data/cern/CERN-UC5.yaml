@@ -4,6 +4,7 @@ title: CMS open data processing and simulations
 type: Technical
 coordinator: Tibor Simko
 lead_node: CERN
+offered_by: node
 nodes_uc_text: CERN
 node_use:
 - node: SURF

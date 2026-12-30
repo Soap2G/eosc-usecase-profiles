@@ -18,6 +18,7 @@
     "type": {"enum": ["Scientific", "Technical", "Training", "Training/Technical"], "description": "Gravity classification."},
     "coordinator": {"$ref": "#/$defs/text", "description": "Person or project that leads the use case."},
     "lead_node": {"$ref": "#/$defs/text", "description": "Node that owns the use case."},
+    "offered_by": {"enum": ["node", "user"], "description": "Who offers the use case. node = the lead Node (or, without one, the Node that contributes it) offers it and the resources for it. user = a user or project offers it. Empty = not stated."},
     "nodes_uc_text": {"$ref": "#/$defs/text", "description": "Nodes named in the Node's own description."},
     "node_use": {
       "type": "array",

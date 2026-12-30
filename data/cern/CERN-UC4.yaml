@@ -4,6 +4,7 @@ title: LHC Open Event Generation data analysis
 type: Technical
 coordinator: Giovanni Guerrieri
 lead_node: CERN
+offered_by: node
 nodes_uc_text: CERN plus any Node with federated compute and storage
 catalogue:
   status: To check

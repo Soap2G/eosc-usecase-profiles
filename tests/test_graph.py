@@ -119,3 +119,20 @@ def test_any_one_criterion_is_enough_to_light_or_mark_a_path():
 def test_unverified_technologies_do_not_verify_a_node():
     nodes = [{"node": "GUESS", "technologies": [{"tech": "T12", "confidence": "V"}, {"tech": "T03", "confidence": "D"}]}]
     assert _status({}, nodes)["GUESS"]["state"] == "maybe"
+
+
+def test_the_proposing_node_is_active_on_its_own_use_case():
+    vocab, ucs, nodes = model.load(ROOT)
+    data = graph.derive_status(graph.derive_graph(vocab, list(ucs.values()), list(nodes.values())))
+    home = [x for x in data if x["home"]]
+    assert len(home) == len(ucs) and all(x["state"] == "on" and x["declared"] for x in home)
+
+
+def test_only_a_node_offered_use_case_gives_its_node_the_resources():
+    def alpha(**extra):
+        data = graph.derive_status(graph.derive_graph(VOCAB, [{**UCS[0], **extra}], NODES))
+        return {x["node"]: x for x in data}
+    assert alpha(offered_by="node")["ALPHA"]["home"]
+    assert alpha(offered_by="node", lead_node="BETA")["BETA"]["home"]
+    for extra in ({"offered_by": "user"}, {}):
+        assert not any(x["home"] for x in alpha(**extra).values())

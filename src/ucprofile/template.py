@@ -24,6 +24,7 @@ OPENNESS = ["Open", "Registered", "Restricted", "Sensitive"]
 VOLUME = ["GB", "TB", "PB", "TBD"]
 MODE = ["Interactive", "Batch", "Both"]
 CONFIDENCE = ["Doc", "Mixed", "To verify"]
+OFFERED_BY = ["node", "user"]
 CAT_STATUS = ["Planned", "In-progress", "Completed", "To check"]
 FEDERATION = ["yes", "users", "indirect", "possibly", "no"]  # = enum in schema/node.schema.json
 NODE_CONF = ["D", "V"]
@@ -89,6 +90,7 @@ COLS = [
     ("Nodes involved (catalogue)", "Hidden by default", 20, lambda u: u.get("catalogue", {}).get("nodes", ""), "Nodes shown on eosc.eu.", None),
     ("Catalogue note", "Hidden by default", 24, lambda u: u.get("catalogue", {}).get("note", ""), "A mismatch or qualifier.", None),
     ("Nodes used", "Node use", 34, lambda u: "; ".join(f"{n['node']}: {_join(n['for'])}" for n in u.get("node_use", [])), "Nodes this use case uses, and for what (storage, compute). Example: Italy: storage, compute; Poland: storage", None),
+    ("Offered by", "Node use", 11, lambda u: u.get("offered_by", ""), "node = the lead Node offers the use case and its resources. user = a user or project offers it. Empty = not stated.", "offered_by"),
 ]
 COL = {c[0]: L(i) for i, c in enumerate(COLS, 1)}
 
@@ -226,6 +228,7 @@ def build(vocab, ucs, nodes, out):
     dv("mode", '"' + ",".join(MODE) + '"')
     dv("confidence", '"' + ",".join(CONFIDENCE) + '"')
     dv("cat_status", '"' + ",".join(CAT_STATUS) + '"')
+    dv("offered_by", '"' + ",".join(OFFERED_BY) + '"')
     # an ID typed in a list column that is not in Vocab turns the cell red
     idr = f"Vocab!$A$2:$A${len(rows) + 1}"
     for name in ("Patterns (now)", "Patterns (later)", "Requirements (now)", "Requirements (later)", "Technologies (D)", "Technologies (V)"):

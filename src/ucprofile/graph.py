@@ -50,6 +50,18 @@ USE_CATEGORY = {"storage": "storage", "compute": "workload"}
 CONFIDENCE_WORDS = {"D": "D (stated)", "V": "V (to verify)"}
 
 
+def home_node(u):
+    """The Node that offers the use case, or None (offered by a user, or not stated)."""
+    return (u.get("lead_node") or u["node"]) if u.get("offered_by") == "node" else None
+
+
+def offered_by(u):
+    """The words for who offers the use case."""
+    if home_node(u):
+        return f"Offered by the {home_node(u)} Node"
+    return "Offered by a user" if u.get("offered_by") == "user" else "Offer not stated"
+
+
 def derive_graph(vocab, ucs, node_baselines):
     """Return the graph as plain data: categories, nodes, ucs (with uncovered technologies), edges.
 
@@ -90,7 +102,8 @@ def derive_graph(vocab, ucs, node_baselines):
                     stated = used or any(m["uc"] == "D" and m["node"] == "D" for m in matched)
                     edges.append({"uc": u["id"], "node": node, "cat": cat, "used": used,
                                   "confidence": "D" if stated else "V", "techs": matched})
-        out_ucs.append({"id": u["id"], "title": u["title"], "node": u["node"], "needs": [
+        out_ucs.append({"id": u["id"], "title": u["title"], "node": u["node"], "offered_by": offered_by(u),
+                        "home": home_node(u), "needs": [
             {"id": t["id"], "name": name(t["id"]), "uc": t["confidence"], "cat": category(t["id"])} for t in wanted],
             "uncovered": [
             {"id": t["id"], "name": name(t["id"]), "confidence": t["confidence"], "cat": category(t["id"])}
@@ -102,7 +115,8 @@ def derive_graph(vocab, ucs, node_baselines):
 def derive_status(graph):
     """One entry per (use case, Node). Three independent reasons can light the path; none is required:
 
-    declared: the use case states it uses the Node, or the Node is the use case's own.
+    declared: the use case states it uses the Node, or the Node offers it (home). An offering Node is taken
+    to have what its own use case needs, whatever its baseline lists. A user-offered use case has no home Node.
     verified: the Node baseline states (D) both a compute and a storage technology that the use case names.
     possible: the Node baseline lists at least one technology that the use case names (maybe with other Nodes).
     state is "on" (declared or verified), "maybe" (only possible) or "off".
@@ -119,11 +133,12 @@ def derive_status(graph):
             listed = {t["id"]: t for e in mine for t in e["techs"]}
             stated = {e["cat"] for e in mine if any(t["node"] == "D" for t in e["techs"])}
             uses = [c for c, cat in USE_CATEGORY.items() if any(e["used"] and e["cat"] == cat for e in mine)]
-            declared = bool(uses) or n["id"] == u["node"]
+            home = n["id"] == u["home"]
+            declared = bool(uses) or home
             verified = set(USE_CATEGORY.values()) <= stated
             possible = bool(listed)
             out.append({
-                "uc": u["id"], "node": n["id"], "declared": declared, "uses": uses, "verified": verified,
+                "uc": u["id"], "node": n["id"], "declared": declared, "home": home, "uses": uses, "verified": verified,
                 "possible": possible, "nodata": not n["techs"],
                 "state": "on" if declared or verified else "maybe" if possible else "off",
                 "good": [{"name": t["name"], "cat": t["cat"], "uc": t["uc"], "node": listed[t["id"]]["node"]}
@@ -148,7 +163,7 @@ STATE_WORDS = {"on": "Active", "maybe": "Possible", "off": "Not active"}
 
 
 def _reasons(x):
-    return ", ".join(w for w, ok in (("declared", x["declared"]), ("verified", x["verified"]),
+    return ", ".join(w for w, ok in (("offered by this Node" if x["home"] else "declared", x["declared"]), ("verified", x["verified"]),
                                      ("possible", x["possible"])) if ok) or ("no data" if x["nodata"] else "no match")
 
 
@@ -175,10 +190,10 @@ def graph_body(vocab, ucs, node_baselines) -> str:
     graph = derive_graph(vocab, ucs, node_baselines)
     status = derive_status(graph)
     data = {"categories": graph["categories"], "nodes": graph["nodes"], "status": status,
-            "ucs": [{"id": u["id"], "title": u["title"]} for u in graph["ucs"]]}
+            "ucs": [{"id": u["id"], "title": u["title"], "offered_by": u["offered_by"]} for u in graph["ucs"]]}
     items = "".join(
         f'<li><button type="button" class="ucg-pick" data-uc="{_esc(u["id"])}" aria-pressed="false">'
-        f'<strong>{_esc(u["id"])}</strong><span>{_esc(u["title"])}</span></button></li>'
+        f'<strong>{_esc(u["id"])}</strong><span>{_esc(u["title"])}</span><span><em>{_esc(u["offered_by"])}</em></span></button></li>'
         for u in graph["ucs"])
 
     def key(state, text):
@@ -190,7 +205,7 @@ def graph_body(vocab, ucs, node_baselines) -> str:
 <p>Select a use case and see which Nodes are active. Point at a Node for a summary, and select it to see what it has
 and what is missing. This is based on the listed data only; it is not a test that the use case runs.
 Identity (AAI), containers and software environment are not counted.</p>
-<p class="ucg-legend">{key("on", "Active: declared by the use case, or compute and storage stated by the Node")}
+<p class="ucg-legend">{key("on", "Active: offered by the Node, declared by the use case, or compute and storage stated by the Node")}
 {key("maybe", "Possible: the Node lists some of the technologies")}
 {key("off", "Not active: no match")}
 {key("off ucg-nodata", "No data for this Node yet")}</p>
@@ -231,6 +246,8 @@ _CSS = """
 .ucg-panel ul { list-style:none; margin:.1rem 0; padding:0; } .ucg-panel li { margin:.2rem 0; }
 .ucg-yes::before { content:"✓ "; color: var(--ok, #2fbf71); font-weight:700; }
 .ucg-no::before { content:"✗ "; color: var(--warn, #ff6a3d); font-weight:700; }
+.ucg-none { color: var(--muted, #b4afa4); }
+.ucg-none::before { content:"– "; font-weight:700; }
 .ucg-unknown::before { content:"? "; color: var(--muted, #b4afa4); font-weight:700; }
 .ucg-edge { stroke: var(--strong, #746d61); stroke-width:2; stroke-linecap:round; fill:none; }
 .ucg-edge.ucg-off { opacity:.45; }
@@ -289,7 +306,7 @@ _JS = r"""
   };
   const statusOf = id => data.status.find(x => x.uc === uc && x.node === id);
   const summary = x => {
-    if (x.state === "on") return [x.declared && "declared", x.verified && "verified"].filter(Boolean).join(" and ");
+    if (x.state === "on") return [x.declared && (x.home ? "offered by this Node" : "declared"), x.verified && "verified"].filter(Boolean).join(" and ");
     if (x.state === "maybe") return "possible: has " + x.good.length + " of " + (x.good.length + x.missing.length) + " technologies";
     return x.nodata ? "no data yet" : "no matching technology";
   };
@@ -360,6 +377,7 @@ _JS = r"""
     const info = data.ucs.find(u => u.id === uc);
     if (!node) {
       make("h2", info.id + ": " + info.title, panel);
+      make("p", info.offered_by, panel);
       const a = make("a", "Open the profile", make("p", null, panel));
       a.href = "usecase/" + encodeURIComponent(uc) + ".html";
       const mine = data.status.filter(x => x.uc === uc);
@@ -371,14 +389,24 @@ _JS = r"""
     const s = statusOf(node), unknown = s.nodata ? "ucg-unknown" : "ucg-no";
     make("h2", "Node " + node, panel);
     make("p", uc + ": " + info.title, panel);
-    list("Criteria", [
-      ["Declared by the use case" + (s.uses.length ? " (" + s.uses.join(", ") + ")" : ""), s.declared ? "ucg-yes" : "ucg-no"],
-      ["Compute and storage stated by the Node", s.verified ? "ucg-yes" : unknown],
-      ["Node lists technologies of the use case", s.possible ? "ucg-yes" : unknown],
+    // Any one reason is enough, so an unmet one is neutral (no cross): it is not a fault.
+    const lacks = ["compute", "storage"].filter(c => ![...s.good, ...s.missing].some(t => t.cat === (c === "compute" ? "workload" : c)));
+    const signal = (met, yes, no) => met ? [yes, "ucg-yes"] : [no, "ucg-none"];
+    list("Why it can run here (one reason is enough)", s.home ? [
+      [node + " offers this use case, so it has the resources for it", "ucg-yes"],
+      ...(s.possible ? [["The Node lists technologies of the use case", "ucg-yes"]] : []),
+    ] : [
+      signal(s.declared, "The use case says it runs on this Node" + (s.uses.length ? " (" + s.uses.join(", ") + ")" : ""),
+        "The use case does not name this Node"),
+      signal(s.verified, "The Node states the compute and storage technologies",
+        lacks.length ? "Compute and storage: not assessed, the use case lists no " + lacks.join(" or ") + " technology"
+          : "The Node does not state both compute and storage technologies"),
+      signal(s.possible, "The Node lists technologies of the use case",
+        s.nodata ? "No technology data for this Node" : "The Node lists no technology of the use case"),
     ], panel);
     list("What is good", s.good.map(t => [t.name + " (" + label[t.cat] + ", Node " + t.node + ")", "ucg-yes"]), panel);
-    list(s.nodata ? "Unknown (no data for this Node)" : "What is missing", s.missing.map(t =>
-      [t.name + " (" + label[t.cat] + ")" + (t.at.length ? ", listed by " + t.at.join(", ") : ""), unknown]), panel);
+    list(s.home ? "Not in the Node technology list" : s.nodata ? "Unknown (no data for this Node)" : "What is missing", s.missing.map(t =>
+      [t.name + " (" + label[t.cat] + ")" + (t.at.length ? ", listed by " + t.at.join(", ") : ""), s.home ? "ucg-none" : unknown]), panel);
     const back = make("button", "Back to all Nodes", make("p", null, panel));
     back.type = "button";
     back.addEventListener("click", () => pick(null));

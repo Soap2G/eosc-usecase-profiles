@@ -6,6 +6,7 @@ grade use cases or Nodes: no score, no label, no ranking. Counts describe the sa
 """
 import html
 from pathlib import Path
+from urllib.parse import quote
 
 from . import derive, graph
 
@@ -52,10 +53,7 @@ header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; mi
   border-bottom: 1px solid var(--border); }
 .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; font: 600 1rem var(--mono);
   color: var(--text); text-decoration: none; }
-.mark { display: flex; gap: 2px; padding: 5px 6px; border: 1px solid var(--strong); border-radius: 3px; }
-.mark i { display: block; width: 5px; height: 18px; border-radius: 1px; background: var(--ok); }
-.mark i:nth-child(2) { background: var(--verify); }
-.mark i:nth-child(3) { background: #6aa5e8; }
+.mark { display: block; width: 30px; height: 30px; }
 header nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 header nav a { font: .78rem var(--mono); color: var(--muted); text-decoration: none; padding: 4px 0;
   border-bottom: 2px solid transparent; }
@@ -108,6 +106,13 @@ footer { padding-block: 20px; border-top: 1px solid var(--border); font: .72rem 
 """
 
 
+# Logo and favicon in the EOSC colours. The dark tile keeps the white bar visible on light browser tabs.
+LOGO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#12110f"/>'
+        '<path fill="#fff" d="M5 7h6v18H5z"/><path fill="#008792" d="M13 7h6v18h-6z"/>'
+        '<path fill="#ec5d80" d="M21 7h6v18h-6z"/></svg>')
+LOGO_URI = "data:image/svg+xml," + quote(LOGO)
+
+
 def _page(title, active, body, root=""):
     """Wrap a page. `root` is the relative path from the page to the site root ("../" for use case pages)."""
     nav = "".join(
@@ -122,12 +127,13 @@ def _page(title, active, body, root=""):
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#12110f">
 <title>{esc(title)} — EOSC FC WG use case profiles (mock-up)</title>
+<link rel="icon" type="image/svg+xml" href="{LOGO_URI}">
 <style>{CSS}</style>
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
 <header>
-<a class="brand" href="{root}index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EOSC use case profiles</span></a>
+<a class="brand" href="{root}index.html"><img class="mark" src="{LOGO_URI}" alt=""><span>EOSC use case profiles</span></a>
 <nav aria-label="Main">{nav}</nav>
 </header>
 <div class="banner" id="mock-up-banner"><strong>{esc(BANNER[0])}</strong><p>{esc(BANNER[1])}</p></div>
@@ -170,7 +176,7 @@ def _index(vocab, ucs):
             f'<tr data-node="{esc(u["node"])}" data-theme="{esc(u["themes"]["primary"])}" '
             f'data-pattern="{" ".join(u["patterns"]["now"])}">'
             f'<td class="id"><a href="{_uc_href(u)}">{esc(u["id"])}</a></td>'
-            f'<td>{esc(u["title"])}</td><td>{esc(u["node"])}</td><td>{esc(u["type"])}</td>'
+            f'<td>{esc(u["title"])}</td><td>{esc(u["node"])}</td><td>{esc(graph.offered_by(u))}</td><td>{esc(u["type"])}</td>'
             f'<td>{esc(u["themes"]["primary"])}'
             + (f'<br><span class="note">secondary: {esc(u["themes"]["secondary"])}</span>'
                if u["themes"].get("secondary") else "")
@@ -182,7 +188,7 @@ Filters work on the Node, the primary theme and the patterns listed as <em>now</
 <label>Theme <select id="f-theme"><option value="">all</option>{options(themes)}</select></label>
 <label>Pattern (now) <select id="f-pattern"><option value="">all</option>{options(patterns)}</select></label>
 </section>
-{_scroll("Use cases", '<table id="uc-table"><tr><th>ID</th><th>Title</th><th>Node</th><th>Type</th>'
+{_scroll("Use cases", '<table id="uc-table"><tr><th>ID</th><th>Title</th><th>Node</th><th>Offered by</th><th>Type</th>'
                       '<th>WG theme</th><th>Patterns (now)</th></tr>' + ''.join(rows) + '</table>')}
 <script>
 for (const id of ["f-node", "f-theme", "f-pattern"]) {{
@@ -238,7 +244,7 @@ def _usecase(vocab, u):
 <section class="panel"><h2>Profile</h2>{_kv([
     ("ID", esc(u["id"])), ("Title", esc(u["title"])), ("Node", esc(u["node"])),
     ("Type", esc(u["type"])), ("Coordinator", esc(u.get("coordinator", ""))),
-    ("Lead node", esc(u.get("lead_node", ""))), ("Nodes in the UC text", esc(u.get("nodes_uc_text", ""))),
+    ("Offered by", esc(graph.offered_by(u))), ("Lead node", esc(u.get("lead_node", ""))), ("Nodes in the UC text", esc(u.get("nodes_uc_text", ""))),
     ("Nodes used", esc("; ".join(f"{n['node']}: {', '.join(n['for'])}" for n in u.get("node_use", [])))),
     ("EOSC catalogue", cat_dd),
     ("WG theme", esc(u["themes"]["primary"]) + (f" (secondary: {esc(u['themes']['secondary'])})"
